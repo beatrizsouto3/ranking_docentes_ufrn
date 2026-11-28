@@ -1,0 +1,11 @@
+pandas>=2.2
+numpy
+pyarrow
+pyyaml
+scikit-learn
+scipy
+matplotlib
+requests
+jupyter
+nbconvert
+ipykernel

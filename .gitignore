@@ -1,0 +1,13 @@
+# Dados brutos ficam fora do git; só o manifesto e o catálogo são versionados
+data/raw/**
+!data/raw/
+!data/raw/registro_coleta.csv
+!data/raw/wayback_disponiveis.csv
+data/processed/
+data/output/
+
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
