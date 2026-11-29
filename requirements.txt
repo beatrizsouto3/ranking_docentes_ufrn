@@ -9,3 +9,4 @@ requests
 jupyter
 nbconvert
 ipykernel
+pytest
