@@ -1,8 +1,9 @@
-# Dados brutos ficam fora do git; só o manifesto e o catálogo são versionados
+# Dados brutos ficam fora do git; só o manifesto e os catálogos (Wayback e portal) são versionados
 data/raw/**
 !data/raw/
 !data/raw/registro_coleta.csv
 !data/raw/wayback_disponiveis.csv
+!data/raw/portal_disponivel.csv
 data/processed/
 data/output/
 

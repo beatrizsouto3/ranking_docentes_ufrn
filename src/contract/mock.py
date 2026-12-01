@@ -1,12 +1,12 @@
 """Gera dados de teste (mocks) no formato do contrato de dados, para destravar quem consome os ETLs.
 
 Os valores são sintéticos e só servem para desenvolver telas e o score; nunca para análise.
-Uso: python src/mock.py  (precisa de data/processed/elegiveis.parquet)
+Uso: python -m src.contract.mock  (precisa de data/processed/elegiveis.parquet)
 """
 import numpy as np
 import pandas as pd
 
-from raw_io import PERIOD_YEARS, ROOT
+from src.common.raw_io import PERIOD_YEARS, ROOT
 
 PROCESSED = ROOT / "data" / "processed"
 MOCK_DIR = PROCESSED / "mock"

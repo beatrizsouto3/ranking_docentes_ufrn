@@ -3,11 +3,11 @@ Coleta dos CSVs do dados.ufrn.br arquivados no Wayback Machine.
 
 Uso (na raiz do repositório):
   1) Listar tudo o que existe arquivado (não baixa nada):
-       python src/coleta_wayback.py listar
+       python -m src.collection.coleta_wayback listar
      -> gera data/raw/wayback_disponiveis.csv (arquivo, data da captura, tamanho, URL)
 
   2) Baixar só o que interessa, por palavra-chave no nome do arquivo:
-       python src/coleta_wayback.py baixar turmas docentes matriculas
+       python -m src.collection.coleta_wayback baixar turmas docentes matriculas
      -> salva em data/raw/<pasta>/ e acrescenta linhas em data/raw/registro_coleta.csv
 
 Requer: pip install requests

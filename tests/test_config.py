@@ -1,11 +1,8 @@
 import copy
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from config import ConfigError, load_config, validate
+from src.common.config import ConfigError, dimension_totals, indicator_weights, load_config, validate
 
 
 def test_default_config_is_valid():
@@ -14,10 +11,37 @@ def test_default_config_is_valid():
     assert set(config["dimensions"]) == {"teaching", "research", "extension"}
 
 
-def test_dimension_weights_not_summing_100_fail():
+def test_global_weights_match_plan():
+    config = load_config()
+    assert indicator_weights(config) == {
+        "avaliacao": 25, "aprovacao": 10, "trancamento": 5, "reprovacao": 5, "projetos_ensino": 5,
+        "producao": 15, "projetos_pesquisa": 10, "bolsistas_ic": 10, "acoes_extensao": 15,
+    }
+
+
+def test_dimension_totals_are_derived():
+    assert dimension_totals(load_config()) == {"teaching": 50, "research": 35, "extension": 15}
+
+
+def test_global_weights_not_summing_100_fail():
     config = copy.deepcopy(load_config())
     config["dimensions"]["teaching"]["avaliacao"] += 5
-    with pytest.raises(ConfigError, match="teaching"):
+    with pytest.raises(ConfigError, match="pesos globais"):
+        validate(config)
+
+
+def test_indicator_in_two_dimensions_fails():
+    config = copy.deepcopy(load_config())
+    config["dimensions"]["research"]["avaliacao"] = 0
+    with pytest.raises(ConfigError, match="mais de uma dimensão"):
+        validate(config)
+
+
+def test_non_positive_weight_fails():
+    config = copy.deepcopy(load_config())
+    config["dimensions"]["teaching"]["avaliacao"] = 0
+    config["dimensions"]["teaching"]["aprovacao"] = 35
+    with pytest.raises(ConfigError, match="positivos"):
         validate(config)
 
 
