@@ -1,0 +1,1061 @@
+{
+  "recorte": [
+    2017,
+    2018,
+    2019
+  ],
+  "arquivos": {
+    "avaliacao/avaliacaodocencia.csv": {
+      "linhas": 205908,
+      "colunas": [
+        "id_docente",
+        "nome_docente",
+        "id_turma",
+        "ano",
+        "periodo",
+        "qtd_discentes",
+        "postura_profissional_media",
+        "postura_profissional_DP",
+        "atuacao_profissional_media",
+        "atuacao_profissional_DP",
+        "autoavaliacao_aluno_media",
+        "autoavaliacao_aluno_DP"
+      ],
+      "nulos": {
+        "id_docente": 0,
+        "nome_docente": 0,
+        "id_turma": 0,
+        "ano": 0,
+        "periodo": 0,
+        "qtd_discentes": 0,
+        "postura_profissional_media": 0,
+        "postura_profissional_DP": 0,
+        "atuacao_profissional_media": 0,
+        "atuacao_profissional_DP": 0,
+        "autoavaliacao_aluno_media": 101873,
+        "autoavaliacao_aluno_DP": 101873
+      },
+      "duplicatas_linha": 0,
+      "duplicatas_chave": 0,
+      "extremos": {
+        "qtd_discentes": {
+          "min": 0.0,
+          "p95": 51.0,
+          "max": 306.0
+        },
+        "postura_profissional_media": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "atuacao_profissional_media": {
+          "min": 0.5,
+          "p95": 10.0,
+          "max": 10.0
+        }
+      },
+      "anos": {
+        "2022": 17876,
+        "2018": 17817,
+        "2023": 17686,
+        "2025": 17668,
+        "2024": 17467,
+        "2019": 17433,
+        "2017": 16186,
+        "2021": 15932,
+        "2015": 15228,
+        "2016": 14629,
+        "2014": 14608,
+        "2026": 9151,
+        "2020": 7559,
+        "2013": 6668
+      }
+    },
+    "turmas/turmas-2017.1.csv": {
+      "linhas": 13734,
+      "colunas": [
+        "id_turma",
+        "codigo_turma",
+        "siape",
+        "matricula_docente_externo",
+        "observacao",
+        "id_componente_curricular",
+        "ch_dedicada_periodo",
+        "nivel_ensino",
+        "campus_turma",
+        "local",
+        "ano",
+        "periodo",
+        "data_inicio",
+        "data_fim",
+        "descricao_horario",
+        "total_solicitacoes",
+        "capacidade_aluno",
+        "tipo",
+        "distancia",
+        "data_consolidacao",
+        "agrupadora",
+        "id_turma_agrupadora",
+        "qtd_aulas_lancadas",
+        "situacao_turma",
+        "convenio",
+        "modalidade_participantes",
+        "semestre"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "codigo_turma": 0,
+        "siape": 405,
+        "matricula_docente_externo": 13329,
+        "observacao": 13209,
+        "id_componente_curricular": 0,
+        "ch_dedicada_periodo": 0,
+        "nivel_ensino": 0,
+        "campus_turma": 3094,
+        "local": 143,
+        "ano": 0,
+        "periodo": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "descricao_horario": 437,
+        "total_solicitacoes": 1117,
+        "capacidade_aluno": 113,
+        "tipo": 0,
+        "distancia": 0,
+        "data_consolidacao": 711,
+        "agrupadora": 0,
+        "id_turma_agrupadora": 12840,
+        "qtd_aulas_lancadas": 711,
+        "situacao_turma": 0,
+        "convenio": 13734,
+        "modalidade_participantes": 0,
+        "semestre": 0
+      },
+      "duplicatas_linha": 34,
+      "duplicatas_chave": 84,
+      "extremos": {
+        "capacidade_aluno": {
+          "min": 1.0,
+          "p95": 60.0,
+          "max": 1320.0
+        },
+        "total_solicitacoes": {
+          "min": 0.0,
+          "p95": 50.0,
+          "max": 287.0
+        }
+      },
+      "anos": {
+        "2017": 13734
+      },
+      "anos_inicio": {
+        "2017": 13729,
+        "2016": 3,
+        "2018": 2
+      }
+    },
+    "turmas/turmas-2017.2.csv": {
+      "linhas": 14507,
+      "colunas": [
+        "id_turma",
+        "codigo_turma",
+        "siape",
+        "matricula_docente_externo",
+        "observacao",
+        "id_componente_curricular",
+        "ch_dedicada_periodo",
+        "nivel_ensino",
+        "campus_turma",
+        "local",
+        "ano",
+        "periodo",
+        "data_inicio",
+        "data_fim",
+        "descricao_horario",
+        "total_solicitacoes",
+        "capacidade_aluno",
+        "tipo",
+        "distancia",
+        "data_consolidacao",
+        "agrupadora",
+        "id_turma_agrupadora",
+        "qtd_aulas_lancadas",
+        "situacao_turma",
+        "convenio",
+        "modalidade_participantes",
+        "semestre"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "codigo_turma": 0,
+        "siape": 525,
+        "matricula_docente_externo": 13984,
+        "observacao": 14038,
+        "id_componente_curricular": 0,
+        "ch_dedicada_periodo": 0,
+        "nivel_ensino": 0,
+        "campus_turma": 3275,
+        "local": 121,
+        "ano": 0,
+        "periodo": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "descricao_horario": 521,
+        "total_solicitacoes": 1336,
+        "capacidade_aluno": 102,
+        "tipo": 0,
+        "distancia": 0,
+        "data_consolidacao": 740,
+        "agrupadora": 0,
+        "id_turma_agrupadora": 13682,
+        "qtd_aulas_lancadas": 741,
+        "situacao_turma": 0,
+        "convenio": 14507,
+        "modalidade_participantes": 0,
+        "semestre": 0
+      },
+      "duplicatas_linha": 25,
+      "duplicatas_chave": 61,
+      "extremos": {
+        "capacidade_aluno": {
+          "min": 1.0,
+          "p95": 60.0,
+          "max": 1031.0
+        },
+        "total_solicitacoes": {
+          "min": 0.0,
+          "p95": 49.0,
+          "max": 265.0
+        }
+      },
+      "anos": {
+        "2017": 14507
+      },
+      "anos_inicio": {
+        "2017": 14492,
+        "2018": 13,
+        "2015": 1,
+        "2016": 1
+      }
+    },
+    "turmas/turmas-2018.1.csv": {
+      "linhas": 14968,
+      "colunas": [
+        "id_turma",
+        "codigo_turma",
+        "siape",
+        "matricula_docente_externo",
+        "observacao",
+        "id_componente_curricular",
+        "ch_dedicada_periodo",
+        "nivel_ensino",
+        "campus_turma",
+        "local",
+        "ano",
+        "periodo",
+        "data_inicio",
+        "data_fim",
+        "descricao_horario",
+        "total_solicitacoes",
+        "capacidade_aluno",
+        "tipo",
+        "distancia",
+        "data_consolidacao",
+        "agrupadora",
+        "id_turma_agrupadora",
+        "qtd_aulas_lancadas",
+        "situacao_turma",
+        "convenio",
+        "modalidade_participantes",
+        "semestre"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "codigo_turma": 0,
+        "siape": 633,
+        "matricula_docente_externo": 14341,
+        "observacao": 14481,
+        "id_componente_curricular": 0,
+        "ch_dedicada_periodo": 0,
+        "nivel_ensino": 0,
+        "campus_turma": 3389,
+        "local": 275,
+        "ano": 0,
+        "periodo": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "descricao_horario": 574,
+        "total_solicitacoes": 1292,
+        "capacidade_aluno": 235,
+        "tipo": 0,
+        "distancia": 0,
+        "data_consolidacao": 868,
+        "agrupadora": 0,
+        "id_turma_agrupadora": 14182,
+        "qtd_aulas_lancadas": 868,
+        "situacao_turma": 0,
+        "convenio": 14968,
+        "modalidade_participantes": 0,
+        "semestre": 0
+      },
+      "duplicatas_linha": 46,
+      "duplicatas_chave": 112,
+      "extremos": {
+        "capacidade_aluno": {
+          "min": 1.0,
+          "p95": 60.0,
+          "max": 760.0
+        },
+        "total_solicitacoes": {
+          "min": 0.0,
+          "p95": 49.0,
+          "max": 304.0
+        }
+      },
+      "anos": {
+        "2018": 14968
+      },
+      "anos_inicio": {
+        "2018": 14849,
+        "2017": 95,
+        "2019": 24
+      }
+    },
+    "turmas/turmas-2018.2.csv": {
+      "linhas": 15801,
+      "colunas": [
+        "id_turma",
+        "codigo_turma",
+        "siape",
+        "matricula_docente_externo",
+        "observacao",
+        "id_componente_curricular",
+        "ch_dedicada_periodo",
+        "nivel_ensino",
+        "campus_turma",
+        "local",
+        "ano",
+        "periodo",
+        "data_inicio",
+        "data_fim",
+        "descricao_horario",
+        "total_solicitacoes",
+        "capacidade_aluno",
+        "tipo",
+        "distancia",
+        "data_consolidacao",
+        "agrupadora",
+        "id_turma_agrupadora",
+        "qtd_aulas_lancadas",
+        "situacao_turma",
+        "convenio",
+        "modalidade_participantes",
+        "semestre"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "codigo_turma": 0,
+        "siape": 669,
+        "matricula_docente_externo": 15145,
+        "observacao": 15415,
+        "id_componente_curricular": 0,
+        "ch_dedicada_periodo": 0,
+        "nivel_ensino": 0,
+        "campus_turma": 3481,
+        "local": 385,
+        "ano": 0,
+        "periodo": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "descricao_horario": 670,
+        "total_solicitacoes": 1856,
+        "capacidade_aluno": 355,
+        "tipo": 0,
+        "distancia": 0,
+        "data_consolidacao": 855,
+        "agrupadora": 0,
+        "id_turma_agrupadora": 15008,
+        "qtd_aulas_lancadas": 855,
+        "situacao_turma": 0,
+        "convenio": 15801,
+        "modalidade_participantes": 0,
+        "semestre": 0
+      },
+      "duplicatas_linha": 135,
+      "duplicatas_chave": 239,
+      "extremos": {
+        "capacidade_aluno": {
+          "min": 1.0,
+          "p95": 56.0,
+          "max": 680.0
+        },
+        "total_solicitacoes": {
+          "min": 0.0,
+          "p95": 50.0,
+          "max": 267.0
+        }
+      },
+      "anos": {
+        "2018": 15801
+      },
+      "anos_inicio": {
+        "2018": 15773,
+        "2019": 28
+      }
+    },
+    "turmas/turmas-2019.1.csv": {
+      "linhas": 16159,
+      "colunas": [
+        "id_turma",
+        "codigo_turma",
+        "siape",
+        "matricula_docente_externo",
+        "observacao",
+        "id_componente_curricular",
+        "ch_dedicada_periodo",
+        "nivel_ensino",
+        "campus_turma",
+        "local",
+        "ano",
+        "periodo",
+        "data_inicio",
+        "data_fim",
+        "descricao_horario",
+        "total_solicitacoes",
+        "capacidade_aluno",
+        "tipo",
+        "distancia",
+        "data_consolidacao",
+        "agrupadora",
+        "id_turma_agrupadora",
+        "qtd_aulas_lancadas",
+        "situacao_turma",
+        "convenio",
+        "modalidade_participantes",
+        "semestre"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "codigo_turma": 0,
+        "siape": 492,
+        "matricula_docente_externo": 15692,
+        "observacao": 15712,
+        "id_componente_curricular": 0,
+        "ch_dedicada_periodo": 0,
+        "nivel_ensino": 0,
+        "campus_turma": 3459,
+        "local": 365,
+        "ano": 0,
+        "periodo": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "descricao_horario": 596,
+        "total_solicitacoes": 1896,
+        "capacidade_aluno": 336,
+        "tipo": 0,
+        "distancia": 0,
+        "data_consolidacao": 1461,
+        "agrupadora": 0,
+        "id_turma_agrupadora": 15379,
+        "qtd_aulas_lancadas": 1461,
+        "situacao_turma": 0,
+        "convenio": 16159,
+        "modalidade_participantes": 0,
+        "semestre": 0
+      },
+      "duplicatas_linha": 309,
+      "duplicatas_chave": 531,
+      "extremos": {
+        "capacidade_aluno": {
+          "min": 1.0,
+          "p95": 57.0,
+          "max": 764.0
+        },
+        "total_solicitacoes": {
+          "min": 0.0,
+          "p95": 50.0,
+          "max": 417.0
+        }
+      },
+      "anos": {
+        "2019": 16159
+      },
+      "anos_inicio": {
+        "2019": 16129,
+        "2018": 22,
+        "2017": 7,
+        "2015": 1
+      }
+    },
+    "turmas/turmas-2019.2.csv": {
+      "linhas": 15176,
+      "colunas": [
+        "id_turma",
+        "codigo_turma",
+        "siape",
+        "matricula_docente_externo",
+        "observacao",
+        "id_componente_curricular",
+        "ch_dedicada_periodo",
+        "nivel_ensino",
+        "campus_turma",
+        "local",
+        "ano",
+        "periodo",
+        "data_inicio",
+        "data_fim",
+        "descricao_horario",
+        "total_solicitacoes",
+        "capacidade_aluno",
+        "tipo",
+        "distancia",
+        "data_consolidacao",
+        "agrupadora",
+        "id_turma_agrupadora",
+        "qtd_aulas_lancadas",
+        "situacao_turma",
+        "convenio",
+        "modalidade_participantes",
+        "semestre"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "codigo_turma": 0,
+        "siape": 323,
+        "matricula_docente_externo": 14855,
+        "observacao": 14657,
+        "id_componente_curricular": 0,
+        "ch_dedicada_periodo": 0,
+        "nivel_ensino": 0,
+        "campus_turma": 3047,
+        "local": 93,
+        "ano": 0,
+        "periodo": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "descricao_horario": 384,
+        "total_solicitacoes": 1635,
+        "capacidade_aluno": 82,
+        "tipo": 0,
+        "distancia": 0,
+        "data_consolidacao": 829,
+        "agrupadora": 0,
+        "id_turma_agrupadora": 14295,
+        "qtd_aulas_lancadas": 829,
+        "situacao_turma": 0,
+        "convenio": 15176,
+        "modalidade_participantes": 0,
+        "semestre": 0
+      },
+      "duplicatas_linha": 364,
+      "duplicatas_chave": 549,
+      "extremos": {
+        "capacidade_aluno": {
+          "min": 1.0,
+          "p95": 56.0,
+          "max": 582.0
+        },
+        "total_solicitacoes": {
+          "min": 0.0,
+          "p95": 50.0,
+          "max": 338.0
+        }
+      },
+      "anos": {
+        "2019": 15176
+      },
+      "anos_inicio": {
+        "2019": 15145,
+        "2020": 15,
+        "2018": 14,
+        "2021": 2
+      }
+    },
+    "matriculas/matricula-componente-20171.csv": {
+      "linhas": 657961,
+      "colunas": [
+        "id_turma",
+        "discente",
+        "id_curso",
+        "unidade",
+        "nota",
+        "reposicao",
+        "faltas_unidade",
+        "media_final",
+        "numero_total_faltas",
+        "descricao"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "discente": 0,
+        "id_curso": 2813,
+        "unidade": 77528,
+        "nota": 90759,
+        "reposicao": 77528,
+        "faltas_unidade": 77528,
+        "media_final": 67841,
+        "numero_total_faltas": 50892,
+        "descricao": 0
+      },
+      "duplicatas_linha": 184896,
+      "duplicatas_chave": 456637,
+      "extremos": {
+        "nota": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "media_final": {
+          "min": 0.0,
+          "p95": 9.7,
+          "max": 10.0
+        },
+        "numero_total_faltas": {
+          "min": 0.0,
+          "p95": 28.0,
+          "max": 250.0
+        }
+      },
+      "semestre": "2017.1",
+      "descricoes": {
+        "APROVADO": 375590,
+        "APROVADO POR NOTA": 128676,
+        "REPROVADO": 51715,
+        "CANCELADO": 29313,
+        "REPROVADO POR MÉDIA E POR FALTAS": 26554,
+        "INDEFERIDO": 20418,
+        "TRANCADO": 8854,
+        "EXCLUIDA": 7051,
+        "DESISTENCIA": 7014,
+        "MATRICULADO": 951,
+        "REPROVADO POR NOTA": 767,
+        "REPROVADO POR FALTAS": 481,
+        "REPROVADO POR NOTA E FALTA": 245,
+        "CUMPRIU": 231,
+        "DISPENSADO": 60,
+        "EM ESPERA": 26,
+        "TRANSFERIDO": 11,
+        "AGUARDANDO DEFERIMENTO": 4
+      }
+    },
+    "matriculas/matricula-componente-20172.csv": {
+      "linhas": 657663,
+      "colunas": [
+        "id_turma",
+        "discente",
+        "id_curso",
+        "unidade",
+        "nota",
+        "reposicao",
+        "faltas_unidade",
+        "media_final",
+        "numero_total_faltas",
+        "descricao"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "discente": 0,
+        "id_curso": 2591,
+        "unidade": 67726,
+        "nota": 80956,
+        "reposicao": 67726,
+        "faltas_unidade": 67726,
+        "media_final": 61494,
+        "numero_total_faltas": 43015,
+        "descricao": 0
+      },
+      "duplicatas_linha": 189805,
+      "duplicatas_chave": 461633,
+      "extremos": {
+        "nota": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "media_final": {
+          "min": 0.0,
+          "p95": 9.7,
+          "max": 10.0
+        },
+        "numero_total_faltas": {
+          "min": 0.0,
+          "p95": 26.0,
+          "max": 200.0
+        }
+      },
+      "semestre": "2017.2",
+      "descricoes": {
+        "APROVADO": 388483,
+        "APROVADO POR NOTA": 126891,
+        "REPROVADO": 51635,
+        "CANCELADO": 28037,
+        "REPROVADO POR MÉDIA E POR FALTAS": 21066,
+        "INDEFERIDO": 17109,
+        "TRANCADO": 9482,
+        "EXCLUIDA": 6655,
+        "DESISTENCIA": 5945,
+        "REPROVADO POR FALTAS": 1032,
+        "REPROVADO POR NOTA": 758,
+        "REPROVADO POR NOTA E FALTA": 243,
+        "CUMPRIU": 211,
+        "DISPENSADO": 72,
+        "MATRICULADO": 25,
+        "AGUARDANDO DEFERIMENTO": 11,
+        "EM ESPERA": 5,
+        "INCORPORADO": 3
+      }
+    },
+    "matriculas/matricula-componente-20181.csv": {
+      "linhas": 697210,
+      "colunas": [
+        "id_turma",
+        "discente",
+        "id_curso",
+        "unidade",
+        "nota",
+        "reposicao",
+        "faltas_unidade",
+        "media_final",
+        "numero_total_faltas",
+        "descricao"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "discente": 0,
+        "id_curso": 2967,
+        "unidade": 82409,
+        "nota": 98702,
+        "reposicao": 82409,
+        "faltas_unidade": 82409,
+        "media_final": 74381,
+        "numero_total_faltas": 51303,
+        "descricao": 0
+      },
+      "duplicatas_linha": 205558,
+      "duplicatas_chave": 486515,
+      "extremos": {
+        "nota": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "media_final": {
+          "min": 0.0,
+          "p95": 9.7,
+          "max": 10.0
+        },
+        "numero_total_faltas": {
+          "min": 0.0,
+          "p95": 26.0,
+          "max": 224.0
+        }
+      },
+      "semestre": "2018.1",
+      "descricoes": {
+        "APROVADO": 412802,
+        "APROVADO POR NOTA": 125762,
+        "REPROVADO": 51090,
+        "CANCELADO": 33135,
+        "REPROVADO POR MÉDIA E POR FALTAS": 23881,
+        "INDEFERIDO": 19211,
+        "EXCLUIDA": 9136,
+        "TRANCADO": 8817,
+        "DESISTENCIA": 7313,
+        "MATRICULADO": 2495,
+        "REPROVADO POR FALTAS": 2058,
+        "REPROVADO POR NOTA": 850,
+        "CUMPRIU": 316,
+        "REPROVADO POR NOTA E FALTA": 269,
+        "DISPENSADO": 48,
+        "EM ESPERA": 17,
+        "INCORPORADO": 5,
+        "AGUARDANDO DEFERIMENTO": 5
+      }
+    },
+    "matriculas/matricula-componente-20182.csv": {
+      "linhas": 688948,
+      "colunas": [
+        "id_turma",
+        "discente",
+        "id_curso",
+        "unidade",
+        "nota",
+        "reposicao",
+        "faltas_unidade",
+        "media_final",
+        "numero_total_faltas",
+        "descricao"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "discente": 0,
+        "id_curso": 2779,
+        "unidade": 105529,
+        "nota": 119654,
+        "reposicao": 105529,
+        "faltas_unidade": 105529,
+        "media_final": 67581,
+        "numero_total_faltas": 47572,
+        "descricao": 0
+      },
+      "duplicatas_linha": 231117,
+      "duplicatas_chave": 485949,
+      "extremos": {
+        "nota": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "media_final": {
+          "min": 0.0,
+          "p95": 9.7,
+          "max": 10.0
+        },
+        "numero_total_faltas": {
+          "min": 0.0,
+          "p95": 24.0,
+          "max": 240.0
+        }
+      },
+      "semestre": "2018.2",
+      "descricoes": {
+        "APROVADO": 430596,
+        "APROVADO POR NOTA": 122711,
+        "REPROVADO": 38761,
+        "CANCELADO": 29889,
+        "REPROVADO POR MÉDIA E POR FALTAS": 21337,
+        "INDEFERIDO": 17615,
+        "TRANCADO": 8556,
+        "DESISTENCIA": 8537,
+        "EXCLUIDA": 6772,
+        "REPROVADO POR FALTAS": 2268,
+        "REPROVADO POR NOTA": 678,
+        "MATRICULADO": 517,
+        "CUMPRIU": 288,
+        "REPROVADO POR NOTA E FALTA": 285,
+        "DISPENSADO": 63,
+        "REPROVADO EM TODO PERÍODO LETIVO": 62,
+        "INCORPORADO": 6,
+        "AGUARDANDO DEFERIMENTO": 4,
+        "EM ESPERA": 2,
+        "TRANSFERIDO": 1
+      }
+    },
+    "matriculas/matricula-componente-20191.csv": {
+      "linhas": 754107,
+      "colunas": [
+        "id_turma",
+        "discente",
+        "id_curso",
+        "unidade",
+        "nota",
+        "reposicao",
+        "faltas_unidade",
+        "media_final",
+        "numero_total_faltas",
+        "descricao"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "discente": 0,
+        "id_curso": 2364,
+        "unidade": 126348,
+        "nota": 142586,
+        "reposicao": 126348,
+        "faltas_unidade": 126348,
+        "media_final": 74044,
+        "numero_total_faltas": 55066,
+        "descricao": 0
+      },
+      "duplicatas_linha": 263421,
+      "duplicatas_chave": 535673,
+      "extremos": {
+        "nota": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "media_final": {
+          "min": 0.0,
+          "p95": 9.8,
+          "max": 10.0
+        },
+        "numero_total_faltas": {
+          "min": 0.0,
+          "p95": 24.0,
+          "max": 300.0
+        }
+      },
+      "semestre": "2019.1",
+      "descricoes": {
+        "APROVADO": 473454,
+        "APROVADO POR NOTA": 124495,
+        "REPROVADO": 43501,
+        "CANCELADO": 30163,
+        "REPROVADO POR MÉDIA E POR FALTAS": 26532,
+        "INDEFERIDO": 19167,
+        "DESISTENCIA": 11707,
+        "TRANCADO": 9027,
+        "EXCLUIDA": 6907,
+        "MATRICULADO": 5368,
+        "REPROVADO POR FALTAS": 1889,
+        "REPROVADO POR NOTA": 749,
+        "CUMPRIU": 449,
+        "REPROVADO POR NOTA E FALTA": 419,
+        "REPROVADO EM TODO PERÍODO LETIVO": 122,
+        "AGUARDANDO DEFERIMENTO": 76,
+        "DISPENSADO": 52,
+        "EM ESPERA": 26,
+        "INCORPORADO": 3,
+        "TRANSFERIDO": 1
+      }
+    },
+    "matriculas/matricula-componente-20192.csv": {
+      "linhas": 678102,
+      "colunas": [
+        "id_turma",
+        "discente",
+        "id_curso",
+        "unidade",
+        "nota",
+        "reposicao",
+        "faltas_unidade",
+        "media_final",
+        "numero_total_faltas",
+        "descricao"
+      ],
+      "nulos": {
+        "id_turma": 0,
+        "discente": 0,
+        "id_curso": 2274,
+        "unidade": 85361,
+        "nota": 100573,
+        "reposicao": 85361,
+        "faltas_unidade": 85621,
+        "media_final": 62270,
+        "numero_total_faltas": 43701,
+        "descricao": 0
+      },
+      "duplicatas_linha": 239646,
+      "duplicatas_chave": 489312,
+      "extremos": {
+        "nota": {
+          "min": 0.0,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "media_final": {
+          "min": 0.0,
+          "p95": 9.8,
+          "max": 10.0
+        },
+        "numero_total_faltas": {
+          "min": 0.0,
+          "p95": 25.0,
+          "max": 296.0
+        }
+      },
+      "semestre": "2019.2",
+      "descricoes": {
+        "APROVADO": 429202,
+        "APROVADO POR NOTA": 118123,
+        "REPROVADO": 37570,
+        "CANCELADO": 26977,
+        "REPROVADO POR MÉDIA E POR FALTAS": 23689,
+        "INDEFERIDO": 16111,
+        "TRANCADO": 9159,
+        "EXCLUIDA": 7144,
+        "DESISTENCIA": 6553,
+        "REPROVADO POR FALTAS": 1910,
+        "REPROVADO POR NOTA": 747,
+        "CUMPRIU": 399,
+        "REPROVADO POR NOTA E FALTA": 344,
+        "DISPENSADO": 117,
+        "AGUARDANDO DEFERIMENTO": 49,
+        "MATRICULADO": 7,
+        "EM ESPERA": 1
+      }
+    },
+    "projetos_ensino/projetoensino.csv": {
+      "linhas": 5589,
+      "colunas": [
+        "titulo",
+        "tipo_projeto",
+        "data_inicio",
+        "data_fim",
+        "siape",
+        "id_coordenador",
+        "coordenador",
+        "docentes_envolvidos",
+        "monitores",
+        "ids_disciplinas_envolvidas"
+      ],
+      "nulos": {
+        "titulo": 0,
+        "tipo_projeto": 0,
+        "data_inicio": 0,
+        "data_fim": 0,
+        "siape": 0,
+        "id_coordenador": 0,
+        "coordenador": 0,
+        "docentes_envolvidos": 0,
+        "monitores": 0,
+        "ids_disciplinas_envolvidas": 5
+      },
+      "duplicatas_linha": 4,
+      "duplicatas_chave": 58,
+      "extremos": {},
+      "anos_inicio": {
+        "2024": 501,
+        "2026": 474,
+        "2025": 465,
+        "2023": 426,
+        "2020": 418,
+        "2022": 411,
+        "2021": 375,
+        "2019": 358,
+        "2017": 353,
+        "2018": 352,
+        "2016": 236,
+        "2011": 200,
+        "2015": 170,
+        "2012": 155,
+        "2013": 123,
+        "2008": 118,
+        "2014": 112,
+        "2009": 92,
+        "2027": 90,
+        "2007": 78,
+        "2010": 74,
+        "2006": 7,
+        "2005": 1
+      }
+    }
+  },
+  "cadastro_2019_disponivel": true,
+  "ponte": {
+    "ids_avaliacao_periodo": 3303,
+    "pares_candidatos": 25613,
+    "status": {
+      "ambos": 2113,
+      "turmas": 976,
+      "empate": 111,
+      "cadastro_2019": 103
+    },
+    "nomes": {
+      "conferidos_cadastro_atual": 1844,
+      "nomes_divergentes": 0,
+      "sem_nome_no_cadastro_atual": 1348,
+      "divergencias": []
+    },
+    "elegiveis": {
+      "fonte": "elegiveis.parquet",
+      "total": 1555,
+      "ligados": 1554,
+      "sem_vinculo": 1,
+      "siapes_sem_vinculo": [
+        "350486"
+      ]
+    }
+  }
+}
