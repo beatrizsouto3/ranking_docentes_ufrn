@@ -1,8 +1,8 @@
 """Pipeline da trilha do Alan: Pesquisa e Extensão (A01 → A05).
 
 Uso (na raiz do repositório):
-    .venv/bin/python src/pipeline_alan.py        # Linux/macOS
-    .venv\\Scripts\\python src/pipeline_alan.py  # Windows
+    .venv/bin/python -m src.etl.pipeline_alan        # Linux/macOS
+    .venv\\Scripts\\python -m src.etl.pipeline_alan  # Windows
 
 Roda o inventário (A01), gera `data/processed/pesquisa_ano.parquet` e
 `data/processed/extensao_ano.parquet` (A02–A04) com testes de cardinalidade
@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import time
 
-from docentes import load_elegiveis, load_ponte
-from entregar import relatorio_qualidade, salvar_relatorio, test_cardinalidade, write_parquet
-from extensao import build_extensao_ano
-from inventario import run as run_inventario
-from pesquisa import DIAGNOSTICO, build_pesquisa_ano
+from src.etl.docentes import load_elegiveis, load_ponte
+from src.etl.entregar import relatorio_qualidade, salvar_relatorio, test_cardinalidade, write_parquet
+from src.etl.extensao import build_extensao_ano
+from src.etl.inventario import run as run_inventario
+from src.etl.pesquisa import DIAGNOSTICO, build_pesquisa_ano
 
 
 def run() -> None:
@@ -29,7 +29,7 @@ def run() -> None:
     print(f"  docentes carregados: {n} (siape)")
     print(f"  com centro mapeado: {int(docentes['id_centro'].notna().sum())} "
           f"({docentes['id_centro'].notna().mean():.1%})")
-    print(f"  ponte id_docente->siape: {'presente' if ponte is not None else 'ausente (usa fallback docentes.csv)'}")
+    print(f"  ponte id_docente->siape: {'presente' if ponte is not None else 'ausente (usa fallback do cadastro de 2019)'}")
 
     print("\n[ A01 ] inventário ...")
     inventario = run_inventario()
@@ -46,8 +46,8 @@ def run() -> None:
     p_path = write_parquet(pesquisa, "pesquisa_ano")
     e_path = write_parquet(extensao, "extensao_ano")
 
-    from docentes import build_id_to_siape
-    from pesquisa import perdas_vinculo
+    from src.etl.docentes import build_id_to_siape
+    from src.etl.pesquisa import perdas_vinculo
     id_to_siape, origem_id = build_id_to_siape(ponte)
     vinculo = perdas_vinculo(docentes, id_to_siape)
     rel = relatorio_qualidade(
@@ -74,6 +74,8 @@ def run() -> None:
         x = rel["producao_valores_extremos"]
         print(f"  produção cortada no teto 100: {x['cortados_no_teto_100']} linhas")
         print(f"  produção retirada (P95 e máximo zero): {x['centro_ano_com_denominador_zero']} linhas")
+        print(f"  produção normalizada pelo P95 da UFRN (centro pequeno ou sem centro): "
+              f"{x['normalizados_pelo_p95_ufrn']} linhas")
     if "perdas_vinculo" in rel:
         v = rel["perdas_vinculo"]
         print(f"  perdas de vínculo — projetos: {v['projetos']['perdidos']}/{v['projetos']['total_ids']} ids")

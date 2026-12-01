@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from docentes import PERIOD_YEARS
-from raw_io import ROOT
+from src.etl.docentes import PERIOD_YEARS
+from src.common.raw_io import ROOT
 
 PROCESSED = ROOT / "data" / "processed"
 
@@ -144,6 +144,7 @@ def relatorio_qualidade(
         rel["producao_valores_extremos"] = {
             "cortados_no_teto_100": int(diag_pesquisa.get("producao_capped", 0)),
             "centro_ano_com_denominador_zero": int(diag_pesquisa.get("producao_denom_zero", 0)),
+            "normalizados_pelo_p95_ufrn": int(diag_pesquisa.get("producao_referencia_ufrn", 0)),
         }
     if vinculo is not None:
         rel["perdas_vinculo"] = vinculo

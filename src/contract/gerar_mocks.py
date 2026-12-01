@@ -5,18 +5,15 @@ chegam, este script gera versões sintéticas — com exatamente o mesmo esquema
 contrato — para destravar as telas. Ficam em `data/processed/mock/` e a
 interface deixa claro que são dados de teste.
 
-Uso: `.venv\\Scripts\\python src/gerar_mocks.py`
+Uso: `.venv\\Scripts\\python -m src.contract.gerar_mocks`
 """
 from __future__ import annotations
-
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from docentes import PERIOD_YEARS, load_elegiveis
-
-MOCK = Path(__file__).resolve().parents[1] / "data" / "processed" / "mock"
+from src.etl.docentes import PERIOD_YEARS, load_elegiveis
+from src.interface.interface_data import MOCK
 
 PERFIS = ["Ensino", "Pesquisa", "Equilibrado", "Extensao"]
 VERSAO_METODO = "mock-v0"

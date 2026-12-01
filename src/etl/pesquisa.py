@@ -3,11 +3,13 @@
 A02 — Produção científica:
     lê `indicadores-pesquisa-2017/18/19`, liga por `siape`, aplica os pontos da
     seção 2.2 (lidos da configuração) e normaliza pelo P95 do centro/ano.
+    Centros com menos de 20 elegíveis e docentes sem centro usam o P95 da UFRN no ano.
 
 A03 — Projetos e bolsistas:
     projetos = cópia com coordenador (2017–2018); 2019 fica nulo para todos com
-    flag de fonte indisponível. Bolsistas = discentes de IC distintos por
-    orientador/ano, ligados por `siape` via ponte (com fallback).
+    flag de fonte indisponível. Projetos contam em cada ano em que estão ativos.
+    Bolsistas = discentes distintos por orientador/ano, ligados por `siape` via
+    ponte (com fallback); entram IC e IT nos três status do arquivo.
 
 Contrato de saída (tasks.md, seção 1):
     pesquisa_ano.parquet = `siape`, `ano`, `producao`, `projetos_pesquisa`,
@@ -24,12 +26,19 @@ from __future__ import annotations
 
 import pandas as pd
 
-from config import load_config
-from docentes import PERIOD_YEARS, build_id_to_siape, siape_to_centro
-from raw_io import read_raw, read_raw_tolerant, to_number
+from src.common.config import load_config
+from src.etl.docentes import PERIOD_YEARS, build_id_to_siape, siape_to_centro
+from src.common.raw_io import read_raw, read_raw_tolerant, to_number
 
 # A cópia de projetos com coordenador confiável cobre 2017–2018 (tasks.md, l.52).
 PROJETOS_ANOS_ATIVOS = (2017, 2018)
+
+# Abaixo disso o P95 do centro não tem sentido (STI, IH, EMUFRN têm 1–5 elegíveis)
+MIN_CENTER_SIZE = 20
+
+# Iniciação Tecnológica orienta pesquisa como a IC; os três status são vínculos válidos
+BOLSISTAS_CATEGORIAS = {"Iniciação Científica (IC)", "Iniciação Tecnológica (IT)"}
+BOLSISTAS_STATUS = {"FINALIZADO", "PENDENTE DE RELATORIO", "EM ANDAMENTO"}
 
 CONTRACT_COLS = [
     "siape", "ano", "producao", "projetos_pesquisa", "bolsistas_ic",
@@ -42,6 +51,7 @@ CONTRACT_COLS = [
 DIAGNOSTICO: dict = {
     "producao_capped": 0,
     "producao_denom_zero": 0,
+    "producao_referencia_ufrn": 0,
 }
 
 
@@ -69,44 +79,41 @@ def _raw_production(docentes: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)[["siape", "ano", "raw"]]
 
 
-def _normalize_by_centro(prod: pd.DataFrame, docentes: pd.DataFrame) -> tuple[pd.DataFrame, int, int]:
+def _normalize_by_centro(prod: pd.DataFrame, docentes: pd.DataFrame) -> tuple[pd.DataFrame, int, int, int]:
     """Normaliza a produção pelo P95 do centro/ano e limita a 100.
 
-    Regras (tasks.md, A02): P95 = 0 usa o máximo; máximo = 0 retira o
-    subindicador do centro/ano (produção nula, nunca zero). Docente sem centro
-    também fica nulo, com motivo registrado. Retorna `siape`, `ano`, `producao`,
-    `presente`, `motivo_prod` e, à parte, os contadores de valores que excederam
-    100 (cortados) e de centro/ano com P95 e máximo zero (retirados).
+    Regras (tasks.md, A02): centro com menos de `MIN_CENTER_SIZE` elegíveis e
+    docente sem centro usam o P95 da UFRN no ano; P95 = 0 usa o máximo; máximo = 0
+    retira o subindicador daquele grupo/ano (produção nula, nunca zero). Retorna
+    `siape`, `ano`, `producao`, `presente`, `motivo_prod` e, à parte, os contadores
+    de valores cortados no teto 100, de linhas com denominador zero e de linhas
+    normalizadas pela UFRN.
     """
-    centro_of = siape_to_centro(docentes)
-    prod = prod.copy()
-    prod["id_centro"] = prod["siape"].map(centro_of)
+    prod = prod.reset_index(drop=True)
+    prod["id_centro"] = prod["siape"].map(siape_to_centro(docentes))
+    center_size = docentes["id_centro"].value_counts()
+    by_ufrn = prod["id_centro"].map(center_size).fillna(0) < MIN_CENTER_SIZE
 
-    sem_centro = prod["id_centro"].isna()
-    core = prod[~sem_centro].copy()
+    def _stats(keys):
+        return prod.groupby(keys)["raw"].agg(p95=lambda s: s.quantile(0.95), maximo="max").reset_index()
 
-    stats = (
-        core.groupby(["id_centro", "ano"])["raw"]
-        .agg(p95=lambda s: s.quantile(0.95), maximo="max")
-        .reset_index()
-    )
-    core = core.merge(stats, on=["id_centro", "ano"], how="left")
-    denom = core["p95"].where(core["p95"] > 0, core["maximo"])
-    unclipped = core["raw"] / denom.where(denom > 0) * 100.0
+    center = prod.merge(_stats(["id_centro", "ano"]), on=["id_centro", "ano"], how="left")
+    ufrn = prod.merge(_stats(["ano"]), on="ano", how="left")
+    p95 = center["p95"].where(~by_ufrn, ufrn["p95"])
+    maximo = center["maximo"].where(~by_ufrn, ufrn["maximo"])
+
+    denom = p95.where(p95 > 0, maximo)
+    unclipped = prod["raw"] / denom.where(denom > 0) * 100.0
     n_capped = int((unclipped > 100.0).sum())
     n_denom_zero = int((denom == 0).sum())
 
-    core["producao"] = unclipped.clip(upper=100.0)
-    core["motivo_prod"] = pd.NA
-    core.loc[denom == 0, "producao"] = pd.NA
-    core.loc[denom == 0, "motivo_prod"] = "producao: P95 e maximo zero no centro/ano"
-    core["presente"] = True
-    core = core[["siape", "ano", "producao", "presente", "motivo_prod"]]
-
-    sem = prod.loc[sem_centro, ["siape", "ano"]].assign(
-        producao=pd.NA, presente=True, motivo_prod="producao: docente sem centro"
-    )
-    return pd.concat([core, sem], ignore_index=True), n_capped, n_denom_zero
+    prod["producao"] = unclipped.clip(upper=100.0)
+    prod["motivo_prod"] = pd.NA
+    prod.loc[denom == 0, "producao"] = pd.NA
+    prod.loc[denom == 0, "motivo_prod"] = "producao: P95 e maximo zero no grupo/ano"
+    prod["presente"] = True
+    out = prod[["siape", "ano", "producao", "presente", "motivo_prod"]]
+    return out, n_capped, n_denom_zero, int(by_ufrn.sum())
 
 
 def _count_projetos(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
@@ -148,6 +155,7 @@ def _count_bolsistas(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
     """
     bol = read_raw("bolsistas_ic/bolsistas-iniciacao-cientificia.csv")
     bol = bol[bol["ano"].isin([str(y) for y in PERIOD_YEARS])].copy()
+    bol = bol[bol["categoria"].isin(BOLSISTAS_CATEGORIAS) & bol["status"].isin(BOLSISTAS_STATUS)]
     bol["siape"] = bol["id_orientador"].map(id_to_siape)
     bol = bol[bol["siape"].isin(set(docentes["siape"].astype(str)))]
 
@@ -177,6 +185,7 @@ def perdas_vinculo(docentes: pd.DataFrame, id_to_siape: dict) -> dict:
 
     bol = read_raw("bolsistas_ic/bolsistas-iniciacao-cientificia.csv")
     bol = bol[bol["ano"].isin([str(y) for y in PERIOD_YEARS])]
+    bol = bol[bol["categoria"].isin(BOLSISTAS_CATEGORIAS) & bol["status"].isin(BOLSISTAS_STATUS)]
     bol_ids = pd.Series(bol["id_orientador"].dropna().unique())
     bol_lig = int(bol_ids.map(id_to_siape).isin(eligible).sum())
     bol_total = len(bol_ids)
@@ -214,9 +223,10 @@ def build_pesquisa_ano(docentes: pd.DataFrame, ponte: pd.DataFrame | None = None
         .merge(pd.DataFrame({"ano": list(PERIOD_YEARS)}), how="cross")
     )
 
-    norm, n_capped, n_denom_zero = _normalize_by_centro(_raw_production(docentes), docentes)
+    norm, n_capped, n_denom_zero, n_ufrn = _normalize_by_centro(_raw_production(docentes), docentes)
     DIAGNOSTICO["producao_capped"] = n_capped
     DIAGNOSTICO["producao_denom_zero"] = n_denom_zero
+    DIAGNOSTICO["producao_referencia_ufrn"] = n_ufrn
 
     out = grid.merge(norm, on=["siape", "ano"], how="left")
     out["presente"] = out["presente"].fillna(False).astype(bool)

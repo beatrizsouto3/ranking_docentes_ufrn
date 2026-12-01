@@ -38,7 +38,9 @@ viés de sobrevivência que é medido e relatado.
 
 A **produção científica** é a soma de `quantidade × pontos` por tipo de item
 (periódico Qualis vale mais que resumo em evento), normalizada pelo **P95 do
-centro** do docente e limitada a 100.
+centro** do docente e limitada a 100. Centros com menos de 20 docentes elegíveis
+e docentes sem centro usam o **P95 da UFRN** no ano, porque um percentil
+calculado sobre 1–5 pessoas não tem sentido.
 
 ## Redistribuição de 2019
 

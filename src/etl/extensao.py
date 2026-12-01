@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from docentes import PERIOD_YEARS, nome_to_siape, nomes_ambiguos
-from raw_io import ROOT, normalize_name, read_raw
+from src.etl.docentes import PERIOD_YEARS, nome_to_siape, nomes_ambiguos
+from src.common.raw_io import ROOT, normalize_name, read_raw
 
 PROCESSED = ROOT / "data" / "processed"
 AMBIGUOS_PATH = PROCESSED / "extensao_nomes_ambiguos.csv"

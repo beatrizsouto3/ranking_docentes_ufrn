@@ -1,28 +1,29 @@
-# Pesos do ranking (versão 1). Valores em pontos percentuais; cada grupo deve somar 100.
+# Pesos do ranking (versão 1). Valores em pontos percentuais.
 # As chaves dos indicadores são os nomes das colunas dos arquivos do contrato de dados.
 
 version: 1
 
-# Score final = soma ponderada de Destaque, Evolução e Consistência
+# Score final = soma ponderada de Destaque, Evolução e Consistência (soma 100)
 final_score:
   highlight: 50
   evolution: 30
   consistency: 20
 
-# Pesos dos indicadores dentro de cada dimensão
+# Peso GLOBAL de cada indicador no total (os nove somam 100), agrupados por dimensão.
+# O subtotal de cada dimensão (Ensino 50, Pesquisa 35, Extensão 15) é derivado no código.
 dimensions:
   teaching:
-    avaliacao: 50
-    aprovacao: 20
-    trancamento: 10
-    reprovacao: 10
-    projetos_ensino: 10
+    avaliacao: 25
+    aprovacao: 10
+    trancamento: 5
+    reprovacao: 5
+    projetos_ensino: 5
   research:
-    producao: 40
-    projetos_pesquisa: 30
-    bolsistas_ic: 30
+    producao: 15
+    projetos_pesquisa: 10
+    bolsistas_ic: 10
   extension:
-    acoes_extensao: 100
+    acoes_extensao: 15
 
 # Indicadores em que menor é melhor: entram invertidos (100 - valor normalizado)
 inverted_indicators:

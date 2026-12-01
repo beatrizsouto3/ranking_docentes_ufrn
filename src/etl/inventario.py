@@ -8,7 +8,7 @@ Pesquisa/Extensão, e confirma as premissas do contrato:
 - bolsistas usam `id_orientador` no espaço `id_docente` (precisam da ponte);
 - extensão liga o coordenador por nome normalizado (só nomes únicos).
 
-Uso: `.venv\\Scripts\\python src/inventario.py`  (imprime e grava evidência).
+Uso: `.venv\\Scripts\\python -m src.etl.inventario`  (imprime e grava evidência).
 """
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ import json
 
 import pandas as pd
 
-from config import load_config
-from docentes import PERIOD_YEARS
-from raw_io import ROOT, read_raw, read_raw_tolerant, to_number
+from src.common.config import load_config
+from src.etl.docentes import PERIOD_YEARS
+from src.common.raw_io import ROOT, TEACHERS_2019_FILE, read_raw, read_raw_tolerant, to_number
 
 PROCESSED = ROOT / "data" / "processed"
 
@@ -35,27 +35,19 @@ def _manifest() -> pd.DataFrame:
 def origem_de(arquivo: str) -> dict:
     """Origem de um arquivo (portal atual x cópia antiga do Wayback) e data do download.
 
-    A coluna `url_wayback` do manifesto guarda a URL da captura: quando aponta
-    para `web.archive.org` é uma cópia antiga; quando aponta para `dados.ufrn.br`
-    é o portal atual. A última linha de cada arquivo é o download mais recente
-    (o arquivo efetivamente em uso).
+    A coluna `fonte` do manifesto diz se o arquivo veio do portal atual ou de uma
+    cópia antiga do Wayback. O mesmo nome pode existir em duas pastas (ex.:
+    `docentes.csv` atual e de 2019), então o caminho relativo desempata.
     """
     df = _manifest()
-    name = arquivo.split("/")[-1]
-    if df.empty or "arquivo" not in df.columns:
+    if df.empty or not {"base", "arquivo", "fonte"} <= set(df.columns):
         return {"origem": None, "data_download": None}
-    rows = df[df["arquivo"] == name]
+    folder, _, name = arquivo.rpartition("/")
+    rows = df[(df["arquivo"] == name) & (df["base"] == folder)]
     if rows.empty:
         return {"origem": None, "data_download": None}
     row = rows.iloc[-1]
-    url = str(row.get("url_wayback", "") or "")
-    if "web.archive.org" in url:
-        origem = "wayback"
-    elif "dados.ufrn.br" in url:
-        origem = "portal"
-    else:
-        origem = None
-    return {"origem": origem, "data_download": row.get("data_download", None)}
+    return {"origem": row["fonte"], "data_download": row.get("data_download", None)}
 
 
 def _frame(rel: str, n_linhas: int, n_cols: int, colunas: list[str], **extra) -> dict:
@@ -125,12 +117,14 @@ def _extensao() -> list[dict]:
 def _identificadores() -> dict:
     """Análise do espaço de identificadores (para validar a decisão da ponte)."""
     docentes = read_raw("docentes/docentes.csv")
+    # O cadastro atual não tem id_servidor; o de 02/2019 tem os dois identificadores
+    docentes_2019 = read_raw(TEACHERS_2019_FILE, usecols=["id_servidor"])
     avaliacao = read_raw("avaliacao/avaliacaodocencia.csv")
     bolsistas = read_raw("bolsistas_ic/bolsistas-iniciacao-cientificia.csv")
     proj, _ = read_raw_tolerant("projetos_pesquisa/projetos-de-pesquisa.csv")
 
     siape = set(docentes["siape"].dropna())
-    id_servidor = set(docentes["id_servidor"].dropna())
+    id_servidor = set(docentes_2019["id_servidor"].dropna())
     id_docente = set(avaliacao["id_docente"].dropna())
     id_orientador = set(bolsistas["id_orientador"].dropna())
     id_coordenador = set(proj["id_coordenador"].dropna())

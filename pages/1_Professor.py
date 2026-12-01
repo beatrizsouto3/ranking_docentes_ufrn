@@ -10,15 +10,10 @@ Uso: `streamlit run app.py` e abrir a página "Professor" no menu lateral.
 """
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from interface_data import load, source  # noqa: E402
+from src.interface.interface_data import load, source
 
 st.set_page_config(page_title="Detalhe do professor", page_icon="👤", layout="wide")
 

@@ -8,15 +8,10 @@ Uso: `.venv\\Scripts\\streamlit run app.py`
 """
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
-
-from interface_data import CONTRACT_TABLES, load, source  # noqa: E402
+from src.interface.interface_data import CONTRACT_TABLES, load, source
 
 st.set_page_config(page_title="Ranking de docentes da UFRN", page_icon="🎓", layout="wide")
 
@@ -32,7 +27,7 @@ scores = load("scores")
 if elegiveis is None or scores is None:
     st.info(
         "Ainda não há dados suficientes. Rode o pipeline de ETL "
-        "(`python src/pipeline_alan.py`) e os mocks (`python src/gerar_mocks.py`) "
+        "(`python -m src.etl.pipeline_alan`) e os mocks (`python -m src.contract.gerar_mocks`) "
         "antes de abrir a interface."
     )
     st.stop()
