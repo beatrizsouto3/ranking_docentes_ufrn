@@ -1,0 +1,880 @@
+{
+  "recorte": [
+    2017,
+    2018,
+    2019
+  ],
+  "n_docentes": 1555,
+  "populacao_fonte": "data/processed/elegiveis.parquet",
+  "linhas_ensino_ano": 4665,
+  "fontes": {
+    "matriculas": {
+      "2017.1": {
+        "linhas_lidas": 657961,
+        "linhas_sem_chave": 0,
+        "pares_distintos": 201324,
+        "linhas_repetidas_por_unidade": 456637,
+        "pares_status_administrativo": 30518,
+        "pares_resultados_conflitantes": 265,
+        "pares_no_denominador": 170541,
+        "status": {
+          "APROVADO": 375590,
+          "APROVADO POR NOTA": 128676,
+          "REPROVADO": 51715,
+          "CANCELADO": 29313,
+          "REPROVADO POR MÉDIA E POR FALTAS": 26554,
+          "INDEFERIDO": 20418,
+          "TRANCADO": 8854,
+          "EXCLUIDA": 7051,
+          "DESISTENCIA": 7014,
+          "MATRICULADO": 951,
+          "REPROVADO POR NOTA": 767,
+          "REPROVADO POR FALTAS": 481,
+          "REPROVADO POR NOTA E FALTA": 245,
+          "CUMPRIU": 231,
+          "DISPENSADO": 60,
+          "EM ESPERA": 26,
+          "TRANSFERIDO": 11,
+          "AGUARDANDO DEFERIMENTO": 4
+        }
+      },
+      "2017.2": {
+        "linhas_lidas": 657663,
+        "linhas_sem_chave": 0,
+        "pares_distintos": 196030,
+        "linhas_repetidas_por_unidade": 461633,
+        "pares_status_administrativo": 25320,
+        "pares_resultados_conflitantes": 338,
+        "pares_no_denominador": 170372,
+        "status": {
+          "APROVADO": 388483,
+          "APROVADO POR NOTA": 126891,
+          "REPROVADO": 51635,
+          "CANCELADO": 28037,
+          "REPROVADO POR MÉDIA E POR FALTAS": 21066,
+          "INDEFERIDO": 17109,
+          "TRANCADO": 9482,
+          "EXCLUIDA": 6655,
+          "DESISTENCIA": 5945,
+          "REPROVADO POR FALTAS": 1032,
+          "REPROVADO POR NOTA": 758,
+          "REPROVADO POR NOTA E FALTA": 243,
+          "CUMPRIU": 211,
+          "DISPENSADO": 72,
+          "MATRICULADO": 25,
+          "AGUARDANDO DEFERIMENTO": 11,
+          "EM ESPERA": 5,
+          "INCORPORADO": 3
+        }
+      },
+      "2018.1": {
+        "linhas_lidas": 697210,
+        "linhas_sem_chave": 0,
+        "pares_distintos": 210695,
+        "linhas_repetidas_por_unidade": 486515,
+        "pares_status_administrativo": 31551,
+        "pares_resultados_conflitantes": 331,
+        "pares_no_denominador": 178813,
+        "status": {
+          "APROVADO": 412802,
+          "APROVADO POR NOTA": 125762,
+          "REPROVADO": 51090,
+          "CANCELADO": 33135,
+          "REPROVADO POR MÉDIA E POR FALTAS": 23881,
+          "INDEFERIDO": 19211,
+          "EXCLUIDA": 9136,
+          "TRANCADO": 8817,
+          "DESISTENCIA": 7313,
+          "MATRICULADO": 2495,
+          "REPROVADO POR FALTAS": 2058,
+          "REPROVADO POR NOTA": 850,
+          "CUMPRIU": 316,
+          "REPROVADO POR NOTA E FALTA": 269,
+          "DISPENSADO": 48,
+          "EM ESPERA": 17,
+          "INCORPORADO": 5,
+          "AGUARDANDO DEFERIMENTO": 5
+        }
+      },
+      "2018.2": {
+        "linhas_lidas": 688948,
+        "linhas_sem_chave": 0,
+        "pares_distintos": 202999,
+        "linhas_repetidas_por_unidade": 485949,
+        "pares_status_administrativo": 26061,
+        "pares_resultados_conflitantes": 300,
+        "pares_no_denominador": 176638,
+        "status": {
+          "APROVADO": 430596,
+          "APROVADO POR NOTA": 122711,
+          "REPROVADO": 38761,
+          "CANCELADO": 29889,
+          "REPROVADO POR MÉDIA E POR FALTAS": 21337,
+          "INDEFERIDO": 17615,
+          "TRANCADO": 8556,
+          "DESISTENCIA": 8537,
+          "EXCLUIDA": 6772,
+          "REPROVADO POR FALTAS": 2268,
+          "REPROVADO POR NOTA": 678,
+          "MATRICULADO": 517,
+          "CUMPRIU": 288,
+          "REPROVADO POR NOTA E FALTA": 285,
+          "DISPENSADO": 63,
+          "REPROVADO EM TODO PERÍODO LETIVO": 62,
+          "INCORPORADO": 6,
+          "AGUARDANDO DEFERIMENTO": 4,
+          "EM ESPERA": 2,
+          "TRANSFERIDO": 1
+        }
+      },
+      "2019.1": {
+        "linhas_lidas": 754107,
+        "linhas_sem_chave": 0,
+        "pares_distintos": 218434,
+        "linhas_repetidas_por_unidade": 535673,
+        "pares_status_administrativo": 28684,
+        "pares_resultados_conflitantes": 328,
+        "pares_no_denominador": 189422,
+        "status": {
+          "APROVADO": 473454,
+          "APROVADO POR NOTA": 124495,
+          "REPROVADO": 43501,
+          "CANCELADO": 30163,
+          "REPROVADO POR MÉDIA E POR FALTAS": 26532,
+          "INDEFERIDO": 19167,
+          "DESISTENCIA": 11707,
+          "TRANCADO": 9027,
+          "EXCLUIDA": 6907,
+          "MATRICULADO": 5368,
+          "REPROVADO POR FALTAS": 1889,
+          "REPROVADO POR NOTA": 749,
+          "CUMPRIU": 449,
+          "REPROVADO POR NOTA E FALTA": 419,
+          "REPROVADO EM TODO PERÍODO LETIVO": 122,
+          "AGUARDANDO DEFERIMENTO": 76,
+          "DISPENSADO": 52,
+          "EM ESPERA": 26,
+          "INCORPORADO": 3,
+          "TRANSFERIDO": 1
+        }
+      },
+      "2019.2": {
+        "linhas_lidas": 678102,
+        "linhas_sem_chave": 0,
+        "pares_distintos": 188790,
+        "linhas_repetidas_por_unidade": 489312,
+        "pares_status_administrativo": 23722,
+        "pares_resultados_conflitantes": 331,
+        "pares_no_denominador": 164737,
+        "status": {
+          "APROVADO": 429202,
+          "APROVADO POR NOTA": 118123,
+          "REPROVADO": 37570,
+          "CANCELADO": 26977,
+          "REPROVADO POR MÉDIA E POR FALTAS": 23689,
+          "INDEFERIDO": 16111,
+          "TRANCADO": 9159,
+          "EXCLUIDA": 7144,
+          "DESISTENCIA": 6553,
+          "REPROVADO POR FALTAS": 1910,
+          "REPROVADO POR NOTA": 747,
+          "CUMPRIU": 399,
+          "REPROVADO POR NOTA E FALTA": 344,
+          "DISPENSADO": 117,
+          "AGUARDANDO DEFERIMENTO": 49,
+          "MATRICULADO": 7,
+          "EM ESPERA": 1
+        }
+      }
+    },
+    "turmas": {
+      "2017.1": {
+        "linhas": 13734,
+        "ids_distintos": 8400
+      },
+      "2017.2": {
+        "linhas": 14507,
+        "ids_distintos": 8629
+      },
+      "2018.1": {
+        "linhas": 14968,
+        "ids_distintos": 8907
+      },
+      "2018.2": {
+        "linhas": 15801,
+        "ids_distintos": 8752
+      },
+      "2019.1": {
+        "linhas": 16159,
+        "ids_distintos": 8939
+      },
+      "2019.2": {
+        "linhas": 15176,
+        "ids_distintos": 8531
+      }
+    }
+  },
+  "balanco_linhas": {
+    "turmas_lidas": 90345,
+    "pares_turma_docente_duplicados_corrigidos": 1092,
+    "pares_turma_docente_descartados_por_filtros": 41948,
+    "matriculas": {
+      "linhas_lidas": 4133991,
+      "linhas_sem_chave": 0,
+      "linhas_repetidas_por_unidade": 2915719,
+      "pares_status_administrativo": 165856,
+      "pares_resultados_conflitantes": 1893
+    },
+    "avaliacoes_lidas_periodo": 51436,
+    "avaliacoes_sem_ponte": 646,
+    "avaliacoes_fora_populacao": 20109,
+    "avaliacoes_fora_turmas_validas": 3944,
+    "projetos_lidos": 5589,
+    "projetos_duplicados_corrigidos": 47,
+    "projetos_datas_invalidas_descartados": 0,
+    "componentes_malformados_descartados": 0
+  },
+  "componentes_linhas_malformadas": 0,
+  "turmas_filtros": {
+    "linhas_iniciais": 90345,
+    "turmas_iniciais": 52158,
+    "graduacao": {
+      "removidas": 18628,
+      "restantes": 71717,
+      "turmas_restantes": 37845
+    },
+    "consolidada": {
+      "removidas": 3573,
+      "restantes": 68144,
+      "turmas_restantes": 35601
+    },
+    "presencial": {
+      "removidas": 1029,
+      "restantes": 67115,
+      "turmas_restantes": 34672
+    },
+    "componentes_sem_vinculo": 2,
+    "disciplina_modulo": {
+      "removidas": 12491,
+      "restantes": 54624,
+      "turmas_restantes": 31940
+    },
+    "sem_tcc_estagio": {
+      "removidas": 1392,
+      "restantes": 53232,
+      "turmas_restantes": 31367
+    },
+    "siape_presente": {
+      "removidas": 303,
+      "restantes": 52929,
+      "turmas_restantes": 31228
+    },
+    "pares_turma_docente_duplicados": 1092,
+    "minimo_cinco_alunos": {
+      "removidas": 4532,
+      "restantes": 47305,
+      "turmas_restantes": 28080
+    }
+  },
+  "avaliacao": {
+    "linhas_periodo": 51436,
+    "linhas_sem_ponte": 646,
+    "linhas_docente_fora_populacao": 20109,
+    "linhas_turma_fora_filtros_b02": 3944,
+    "linhas_duplicadas": 0,
+    "linhas_media_zero_suspeita": 0,
+    "linhas_media_zero_suspeita_fonte": 0,
+    "linhas_qtd_discentes_zero_fonte": 53,
+    "linhas_qtd_discentes_zero_elegiveis": 0,
+    "linhas_media_invalida": 0,
+    "metodo": "média por turma ponderada por qtd_discentes; mínimo anual de 10 sob a premissa de participação integral",
+    "respondentes_disponiveis": false,
+    "limiar_dez_respondentes_verificavel": false,
+    "limiar_dez_proxy_aplicado": true,
+    "premissa_participacao_integral": true,
+    "interpretacao_n_respondentes": "estimado pela soma de qtd_discentes sob a premissa de resposta obrigatória",
+    "interpretacao_n_discentes_proxy": "soma de qtd_discentes das turmas com média válida",
+    "dicionario_fonte": "https://dados.ufrn.br/dataset/d5723d75-7e6e-4264-82aa-b96909b69f63/resource/781c88a6-80c9-4591-b626-3015501e33a5/download/dicionario-de-dados---avaliacoes-de-docentes.pdf",
+    "obrigatoriedade_fonte": "https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d"
+  },
+  "projetos_ensino": {
+    "linhas_lidas": 5589,
+    "duplicatas": 47,
+    "datas_invalidas": 0,
+    "coordenadores_fora_populacao": 1797,
+    "regra_ano": "projeto contado em cada ano de vigência, uma vez por coordenador"
+  },
+  "nulos": {
+    "siape": 0,
+    "ano": 0,
+    "avaliacao": 357,
+    "aprovacao": 474,
+    "trancamento": 474,
+    "reprovacao": 474,
+    "projetos_ensino": 0,
+    "n_turmas_validas": 0,
+    "n_respondentes": 325,
+    "motivo_ausencia_ensino": 4172
+  },
+  "outliers": {
+    "avaliacao": {
+      "n": 4308,
+      "min": 2.6599999999999997,
+      "p95": 9.837020238095237,
+      "p99": 9.923403930921054,
+      "max": 9.996612903225806
+    },
+    "aprovacao": {
+      "n": 4191,
+      "min": 0.07106598984771574,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    "trancamento": {
+      "n": 4191,
+      "min": 0.0,
+      "p95": 0.1678620830985194,
+      "p99": 0.2598639455782335,
+      "max": 0.6446700507614214
+    },
+    "reprovacao": {
+      "n": 4191,
+      "min": 0.0,
+      "p95": 0.375,
+      "p99": 0.5874903474903482,
+      "max": 0.7361111111111112
+    },
+    "projetos_ensino": {
+      "n": 4665,
+      "min": 0.0,
+      "p95": 1.0,
+      "p99": 2.0,
+      "max": 3.0
+    }
+  },
+  "amostra_conferida_na_fonte": {
+    "siape": "1012850",
+    "ano": 2017,
+    "ids_turma": [
+      "57595100",
+      "57595103",
+      "57596294",
+      "57606090",
+      "57606098",
+      "57607203"
+    ],
+    "matriculas_no_denominador": 272,
+    "aprovados": 214,
+    "linhas_avaliacao": 6,
+    "media_avaliacao": 9.70103448275862,
+    "n_discentes_proxy": 232,
+    "projetos_ativos": 1
+  },
+  "cobertura_ano_centro": [
+    {
+      "ano": 2017,
+      "centro": "CB",
+      "docentes": 129,
+      "avaliacao": 124,
+      "aprovacao": 124,
+      "projetos": 129
+    },
+    {
+      "ano": 2017,
+      "centro": "CCET",
+      "docentes": 137,
+      "avaliacao": 128,
+      "aprovacao": 123,
+      "projetos": 137
+    },
+    {
+      "ano": 2017,
+      "centro": "CCHLA",
+      "docentes": 193,
+      "avaliacao": 179,
+      "aprovacao": 169,
+      "projetos": 193
+    },
+    {
+      "ano": 2017,
+      "centro": "CCS",
+      "docentes": 333,
+      "avaliacao": 307,
+      "aprovacao": 302,
+      "projetos": 333
+    },
+    {
+      "ano": 2017,
+      "centro": "CCSA",
+      "docentes": 141,
+      "avaliacao": 125,
+      "aprovacao": 122,
+      "projetos": 141
+    },
+    {
+      "ano": 2017,
+      "centro": "CE",
+      "docentes": 56,
+      "avaliacao": 50,
+      "aprovacao": 48,
+      "projetos": 56
+    },
+    {
+      "ano": 2017,
+      "centro": "CERES",
+      "docentes": 44,
+      "avaliacao": 37,
+      "aprovacao": 35,
+      "projetos": 44
+    },
+    {
+      "ano": 2017,
+      "centro": "CT",
+      "docentes": 207,
+      "avaliacao": 197,
+      "aprovacao": 196,
+      "projetos": 207
+    },
+    {
+      "ano": 2017,
+      "centro": "EAJ",
+      "docentes": 34,
+      "avaliacao": 33,
+      "aprovacao": 32,
+      "projetos": 34
+    },
+    {
+      "ano": 2017,
+      "centro": "ECT",
+      "docentes": 75,
+      "avaliacao": 74,
+      "aprovacao": 73,
+      "projetos": 75
+    },
+    {
+      "ano": 2017,
+      "centro": "EMCM/RN",
+      "docentes": 24,
+      "avaliacao": 24,
+      "aprovacao": 24,
+      "projetos": 24
+    },
+    {
+      "ano": 2017,
+      "centro": "EMUFRN",
+      "docentes": 5,
+      "avaliacao": 4,
+      "aprovacao": 3,
+      "projetos": 5
+    },
+    {
+      "ano": 2017,
+      "centro": "FACISA",
+      "docentes": 36,
+      "avaliacao": 35,
+      "aprovacao": 35,
+      "projetos": 36
+    },
+    {
+      "ano": 2017,
+      "centro": "FELCS/UFRN",
+      "docentes": 20,
+      "avaliacao": 18,
+      "aprovacao": 16,
+      "projetos": 20
+    },
+    {
+      "ano": 2017,
+      "centro": "IH",
+      "docentes": 5,
+      "avaliacao": 5,
+      "aprovacao": 5,
+      "projetos": 5
+    },
+    {
+      "ano": 2017,
+      "centro": "IMD",
+      "docentes": 21,
+      "avaliacao": 20,
+      "aprovacao": 17,
+      "projetos": 21
+    },
+    {
+      "ano": 2017,
+      "centro": "INST. CÉREBRO",
+      "docentes": 15,
+      "avaliacao": 14,
+      "aprovacao": 14,
+      "projetos": 15
+    },
+    {
+      "ano": 2017,
+      "centro": "IPP",
+      "docentes": 14,
+      "avaliacao": 13,
+      "aprovacao": 11,
+      "projetos": 14
+    },
+    {
+      "ano": 2017,
+      "centro": "IQ-UFRN",
+      "docentes": 40,
+      "avaliacao": 40,
+      "aprovacao": 40,
+      "projetos": 40
+    },
+    {
+      "ano": 2017,
+      "centro": "STI",
+      "docentes": 1,
+      "avaliacao": 0,
+      "aprovacao": 0,
+      "projetos": 1
+    },
+    {
+      "ano": 2017,
+      "centro": NaN,
+      "docentes": 25,
+      "avaliacao": 21,
+      "aprovacao": 17,
+      "projetos": 25
+    },
+    {
+      "ano": 2018,
+      "centro": "CB",
+      "docentes": 129,
+      "avaliacao": 123,
+      "aprovacao": 122,
+      "projetos": 129
+    },
+    {
+      "ano": 2018,
+      "centro": "CCET",
+      "docentes": 137,
+      "avaliacao": 132,
+      "aprovacao": 130,
+      "projetos": 137
+    },
+    {
+      "ano": 2018,
+      "centro": "CCHLA",
+      "docentes": 193,
+      "avaliacao": 170,
+      "aprovacao": 160,
+      "projetos": 193
+    },
+    {
+      "ano": 2018,
+      "centro": "CCS",
+      "docentes": 333,
+      "avaliacao": 314,
+      "aprovacao": 309,
+      "projetos": 333
+    },
+    {
+      "ano": 2018,
+      "centro": "CCSA",
+      "docentes": 141,
+      "avaliacao": 129,
+      "aprovacao": 125,
+      "projetos": 141
+    },
+    {
+      "ano": 2018,
+      "centro": "CE",
+      "docentes": 56,
+      "avaliacao": 45,
+      "aprovacao": 39,
+      "projetos": 56
+    },
+    {
+      "ano": 2018,
+      "centro": "CERES",
+      "docentes": 44,
+      "avaliacao": 41,
+      "aprovacao": 40,
+      "projetos": 44
+    },
+    {
+      "ano": 2018,
+      "centro": "CT",
+      "docentes": 207,
+      "avaliacao": 190,
+      "aprovacao": 192,
+      "projetos": 207
+    },
+    {
+      "ano": 2018,
+      "centro": "EAJ",
+      "docentes": 34,
+      "avaliacao": 32,
+      "aprovacao": 32,
+      "projetos": 34
+    },
+    {
+      "ano": 2018,
+      "centro": "ECT",
+      "docentes": 75,
+      "avaliacao": 74,
+      "aprovacao": 72,
+      "projetos": 75
+    },
+    {
+      "ano": 2018,
+      "centro": "EMCM/RN",
+      "docentes": 24,
+      "avaliacao": 24,
+      "aprovacao": 24,
+      "projetos": 24
+    },
+    {
+      "ano": 2018,
+      "centro": "EMUFRN",
+      "docentes": 5,
+      "avaliacao": 3,
+      "aprovacao": 2,
+      "projetos": 5
+    },
+    {
+      "ano": 2018,
+      "centro": "FACISA",
+      "docentes": 36,
+      "avaliacao": 29,
+      "aprovacao": 29,
+      "projetos": 36
+    },
+    {
+      "ano": 2018,
+      "centro": "FELCS/UFRN",
+      "docentes": 20,
+      "avaliacao": 17,
+      "aprovacao": 16,
+      "projetos": 20
+    },
+    {
+      "ano": 2018,
+      "centro": "IH",
+      "docentes": 5,
+      "avaliacao": 5,
+      "aprovacao": 5,
+      "projetos": 5
+    },
+    {
+      "ano": 2018,
+      "centro": "IMD",
+      "docentes": 21,
+      "avaliacao": 19,
+      "aprovacao": 18,
+      "projetos": 21
+    },
+    {
+      "ano": 2018,
+      "centro": "INST. CÉREBRO",
+      "docentes": 15,
+      "avaliacao": 11,
+      "aprovacao": 11,
+      "projetos": 15
+    },
+    {
+      "ano": 2018,
+      "centro": "IPP",
+      "docentes": 14,
+      "avaliacao": 13,
+      "aprovacao": 12,
+      "projetos": 14
+    },
+    {
+      "ano": 2018,
+      "centro": "IQ-UFRN",
+      "docentes": 40,
+      "avaliacao": 40,
+      "aprovacao": 39,
+      "projetos": 40
+    },
+    {
+      "ano": 2018,
+      "centro": "STI",
+      "docentes": 1,
+      "avaliacao": 1,
+      "aprovacao": 0,
+      "projetos": 1
+    },
+    {
+      "ano": 2018,
+      "centro": NaN,
+      "docentes": 25,
+      "avaliacao": 15,
+      "aprovacao": 13,
+      "projetos": 25
+    },
+    {
+      "ano": 2019,
+      "centro": "CB",
+      "docentes": 129,
+      "avaliacao": 125,
+      "aprovacao": 125,
+      "projetos": 129
+    },
+    {
+      "ano": 2019,
+      "centro": "CCET",
+      "docentes": 137,
+      "avaliacao": 128,
+      "aprovacao": 125,
+      "projetos": 137
+    },
+    {
+      "ano": 2019,
+      "centro": "CCHLA",
+      "docentes": 193,
+      "avaliacao": 168,
+      "aprovacao": 161,
+      "projetos": 193
+    },
+    {
+      "ano": 2019,
+      "centro": "CCS",
+      "docentes": 333,
+      "avaliacao": 321,
+      "aprovacao": 319,
+      "projetos": 333
+    },
+    {
+      "ano": 2019,
+      "centro": "CCSA",
+      "docentes": 141,
+      "avaliacao": 132,
+      "aprovacao": 125,
+      "projetos": 141
+    },
+    {
+      "ano": 2019,
+      "centro": "CE",
+      "docentes": 56,
+      "avaliacao": 43,
+      "aprovacao": 40,
+      "projetos": 56
+    },
+    {
+      "ano": 2019,
+      "centro": "CERES",
+      "docentes": 44,
+      "avaliacao": 41,
+      "aprovacao": 39,
+      "projetos": 44
+    },
+    {
+      "ano": 2019,
+      "centro": "CT",
+      "docentes": 207,
+      "avaliacao": 190,
+      "aprovacao": 188,
+      "projetos": 207
+    },
+    {
+      "ano": 2019,
+      "centro": "EAJ",
+      "docentes": 34,
+      "avaliacao": 34,
+      "aprovacao": 34,
+      "projetos": 34
+    },
+    {
+      "ano": 2019,
+      "centro": "ECT",
+      "docentes": 75,
+      "avaliacao": 73,
+      "aprovacao": 70,
+      "projetos": 75
+    },
+    {
+      "ano": 2019,
+      "centro": "EMCM/RN",
+      "docentes": 24,
+      "avaliacao": 21,
+      "aprovacao": 21,
+      "projetos": 24
+    },
+    {
+      "ano": 2019,
+      "centro": "EMUFRN",
+      "docentes": 5,
+      "avaliacao": 5,
+      "aprovacao": 4,
+      "projetos": 5
+    },
+    {
+      "ano": 2019,
+      "centro": "FACISA",
+      "docentes": 36,
+      "avaliacao": 31,
+      "aprovacao": 31,
+      "projetos": 36
+    },
+    {
+      "ano": 2019,
+      "centro": "FELCS/UFRN",
+      "docentes": 20,
+      "avaliacao": 17,
+      "aprovacao": 16,
+      "projetos": 20
+    },
+    {
+      "ano": 2019,
+      "centro": "IH",
+      "docentes": 5,
+      "avaliacao": 5,
+      "aprovacao": 5,
+      "projetos": 5
+    },
+    {
+      "ano": 2019,
+      "centro": "IMD",
+      "docentes": 21,
+      "avaliacao": 18,
+      "aprovacao": 17,
+      "projetos": 21
+    },
+    {
+      "ano": 2019,
+      "centro": "INST. CÉREBRO",
+      "docentes": 15,
+      "avaliacao": 13,
+      "aprovacao": 12,
+      "projetos": 15
+    },
+    {
+      "ano": 2019,
+      "centro": "IPP",
+      "docentes": 14,
+      "avaliacao": 9,
+      "aprovacao": 6,
+      "projetos": 14
+    },
+    {
+      "ano": 2019,
+      "centro": "IQ-UFRN",
+      "docentes": 40,
+      "avaliacao": 39,
+      "aprovacao": 38,
+      "projetos": 40
+    },
+    {
+      "ano": 2019,
+      "centro": "STI",
+      "docentes": 1,
+      "avaliacao": 1,
+      "aprovacao": 1,
+      "projetos": 1
+    },
+    {
+      "ano": 2019,
+      "centro": NaN,
+      "docentes": 25,
+      "avaliacao": 19,
+      "aprovacao": 18,
+      "projetos": 25
+    }
+  ]
+}
