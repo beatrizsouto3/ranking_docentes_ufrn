@@ -6,6 +6,7 @@ data/raw/**
 !data/raw/portal_disponivel.csv
 data/processed/
 data/output/
+/infos/
 
 .venv/
 __pycache__/
