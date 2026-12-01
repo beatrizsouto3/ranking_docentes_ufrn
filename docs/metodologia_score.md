@@ -97,5 +97,28 @@ Só para quem entra no ranking. Com três anos completos, os anos também são c
 
 - O [dicionário de avaliação da UFRN](https://dados.ufrn.br/dataset/avaliacoes-de-docencia/resource/781c88a6-80c9-4591-b626-3015501e33a5) define `qtd_discentes` como quantidade de discentes da turma. Um [relatório da CPA/UFRN](https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d) afirma que a rematrícula depende da avaliação e descreve participação de todos os alunos. Por decisão do grupo, o ETL assume participação integral em 2017–2019: usa `qtd_discentes` para ponderar as médias, aplica o mínimo de 10 à soma e publica essa soma como `n_respondentes` estimado. O CSV não oferece contagem independente de respostas para testar a premissa.
 - Percentis e P95 são posições relativas no ano: uma Evolução alta não prova aumento absoluto de produção.
-- Projetos de pesquisa em 2019: com os dados reais de Pesquisa (medido em 01/12), a média de P cai de 24,4 (2017) para 21,5 (2019). Cerca de 1,7 ponto vem da redistribuição (projetos tinham média normalizada 28,7, acima de produção, 25,9, e bolsistas, 17,8; sem projetos, 2017 daria 22,7) e cerca de 1,2 de uma queda real de bolsistas (17,8 → 15,3). A parte estrutural puxa a inclinação para baixo em quem tem muita Pesquisa. Como V é percentil **dentro do perfil**, o efeito se dilui, mas precisa ser medido (T08: com e sem redistribuição).
+- Projetos de pesquisa em 2019: com os dados reais de Pesquisa (medido em 01/12), a média de P cai de 24,4 (2017) para 21,5 (2019). Cerca de 1,7 ponto vem da redistribuição (projetos tinham média normalizada 28,7, acima de produção, 25,9, e bolsistas, 17,8; sem projetos, 2017 daria 22,7) e cerca de 1,2 de uma queda real de bolsistas (17,8 → 15,3). A parte estrutural muda a inclinação de quem tinha muitos ou nenhum projeto em 2017–2018. Como V é percentil **dentro do perfil**, o efeito médio é pequeno, mas reordena o topo (seção 8).
 - A lotação usada para o grupo de comparação é a de 2026, não a de 2017–2019.
+
+## 8. Resultados com os dados reais (01/12/2026)
+
+Validação completa em [`validacao.md`](validacao.md); os números abaixo saem de `python -m src.score.pipeline`, `python -m src.score.validation` e `python -m src.score.sensitivity`.
+
+- **`k = 3`**: maior silhouette (0,444) entre os `k` com todos os grupos ≥ 10. O menor grupo tem 416 docentes, e com a semente 7 os grupos saem iguais (ARI 1,0).
+- **Rótulos revisados:** os automáticos descrevem bem os centroides e ficam como estão. O Ensino tem proporção alta nos três perfis (≥ 0,39) porque as notas de Ensino são as maiores (média de E de 43 contra 22–24 de P e 20–22 de X).
+
+  | Perfil | Rótulo | E / P / X (proporções) | Docentes no treino |
+  |---|---|---|---:|
+  | P1 | Ensino | 0,84 / 0,10 / 0,06 | 445 |
+  | P2 | Pesquisa | 0,47 / 0,44 / 0,09 | 416 |
+  | P3 | Extensão | 0,39 / 0,19 / 0,42 | 451 |
+
+- **Ranking:** 1.312 docentes; 243 incompletos (241 com peso preenchido 55 < 75, quase sempre Ensino com menos de 2 turmas válidas; 3 sem perfil; 2 sem Extensão por homônimo).
+- **Conferência:** média, inclinação, Consistência, Destaque, Evolução, score e posição foram refeitos a partir de `notas_ano` para os 1.312, sem divergência além do arredondamento (`curadoria/conferencia_score.csv`).
+
+> **Exemplo real — 1º colocado (siape 1752367, perfil P1).** A = 40,92 · 39,38 · 53,45.
+> - Média 44,58; inclinação `(−1 × −3,66 + 0 + 1 × 8,87)/2 =` **6,26 pontos/ano**; desvio populacional 6,30, `C = 100 × (1 − 6,30/50) =` **87,40**.
+> - No P1, D = **95,72** e V = **94,82**: `score = 0,50 × 95,72 + 0,30 × 94,82 + 0,20 × 87,40 =` **93,79**.
+> - A subida de 2019 vem da Pesquisa (P 17,7 → 47,2): em 2017–2018 ele tinha 0 projetos, um zero que pesava 10/35 de P; em 2019 o indicador some e o peso vai para produção e bolsistas. Sem redistribuição ele cairia para 14º.
+
+- **Efeito da redistribuição de 2019:** sem ela, a média de P em 2019 cai de 21,5 para 15,4, mas a Evolução média dos docentes com e sem projeto em 2017–2018 muda menos de 1 ponto. No topo o efeito pesa: 7 do top 10 se mantêm e o 1º vira 14º. Os 10 primeiros estão dentro de 1,3 ponto de score (92,52 a 93,79), então o top 10 deve ser lido como um grupo, não como uma ordem exata.
