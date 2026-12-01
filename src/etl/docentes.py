@@ -60,6 +60,11 @@ def build_id_to_siape(ponte: pd.DataFrame | None) -> tuple[dict, str]:
     """id_docente -> siape pela ponte; sem ela, pelo cadastro de 2019 (id_docente = id_servidor).
     Devolve também a origem usada; quem entrou depois de 02/2019 fica sem vínculo no fallback."""
     if ponte is not None and not ponte.empty and {"id_docente", "siape"} <= set(ponte.columns):
-        return dict(zip(ponte["id_docente"], ponte["siape"])), "ponte_docente_siape"
+        valid = ponte[ponte["siape"].notna()].copy()
+        if "status_vinculo" in valid:
+            valid = valid[valid["status_vinculo"].isin({"turmas", "cadastro_2019", "ambos"})]
+        if valid["id_docente"].duplicated().any():
+            raise ValueError("ponte_docente_siape contém id_docente duplicado")
+        return dict(zip(valid["id_docente"].astype(str), valid["siape"].astype(str))), "ponte_docente_siape"
     raw = read_raw(TEACHERS_2019_FILE, usecols=["id_servidor", "siape"])
     return dict(zip(raw["id_servidor"], raw["siape"])), "cadastro_2019_id_servidor"
