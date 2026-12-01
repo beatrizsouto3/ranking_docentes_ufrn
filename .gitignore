@@ -4,7 +4,16 @@ data/raw/**
 !data/raw/registro_coleta.csv
 !data/raw/wayback_disponiveis.csv
 !data/raw/portal_disponivel.csv
-data/processed/
+# Versionar somente os Parquets do contrato; relatórios, mocks e demais derivados ficam locais.
+data/processed/*
+!data/processed/elegiveis.parquet
+!data/processed/ponte_docente_siape.parquet
+!data/processed/ensino_ano.parquet
+!data/processed/pesquisa_ano.parquet
+!data/processed/extensao_ano.parquet
+!data/processed/notas_ano.parquet
+!data/processed/perfis.parquet
+!data/processed/scores.parquet
 data/output/
 /infos/
 
