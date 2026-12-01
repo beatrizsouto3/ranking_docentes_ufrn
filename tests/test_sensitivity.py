@@ -39,10 +39,15 @@ def inputs():
 
 def test_sensibilidade_pesos_smoke(inputs):
     df = sensitivity.sensibilidade_pesos(*inputs)
-    assert list(df.columns) == ["pesos", "top10_em_comum", "spearman_ranking", "score_medio",
-                                "mudancas_de_perfil"]
+    assert list(df.columns) == ["pesos", "top10_em_comum", "spearman_ranking", "score_medio"]
     assert len(df) == len(sensitivity.FINAL_WEIGHTS)
     assert df["top10_em_comum"].between(0, 10).all()
+
+
+def test_profile_changes_ignores_missing_profile_in_both_runs():
+    a = pd.DataFrame({"siape": ["1", "2", "3"], "perfil": ["P1", None, "P2"]})
+    b = pd.DataFrame({"siape": ["1", "2", "3"], "perfil": ["P1", None, "P1"]})
+    assert sensitivity._profile_changes(a, b) == 1
 
 
 def test_sensibilidade_redistribuicao_smoke(inputs):

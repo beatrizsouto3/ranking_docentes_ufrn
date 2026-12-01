@@ -41,7 +41,7 @@ def run() -> None:
     from src.etl.docentes import build_id_to_siape
     from src.etl.pesquisa import perdas_vinculo
     id_to_siape, origem_id = build_id_to_siape(ponte)
-    vinculo = perdas_vinculo(docentes, id_to_siape)
+    vinculo = perdas_vinculo(docentes, id_to_siape, ponte)
     rel = relatorio_qualidade(
         pesquisa, extensao, n, origem_id, vinculo,
         inventario=inventario, diag_pesquisa=DIAGNOSTICO,
@@ -69,9 +69,10 @@ def run() -> None:
         print(f"  produção normalizada pelo P95 da UFRN (centro pequeno ou sem centro): "
               f"{x['normalizados_pelo_p95_ufrn']} linhas")
     if "perdas_vinculo" in rel:
-        v = rel["perdas_vinculo"]
-        print(f"  perdas de vínculo — projetos: {v['projetos']['perdidos']}/{v['projetos']['total_ids']} ids")
-        print(f"  perdas de vínculo — bolsistas: {v['bolsistas']['perdidos']}/{v['bolsistas']['total_ids']} ids")
+        for fonte, v in rel["perdas_vinculo"].items():
+            print(f"  ids não ligados — {fonte}: {v['perdidos']}/{v['total_ids']} "
+                  f"(fora da população {v['fora_da_populacao']}, empate {v['empate_na_ponte']}, "
+                  f"sem vínculo {v['sem_vinculo']})")
 
     print(f"\nPronto em {time.time() - t0:.1f}s.")
 

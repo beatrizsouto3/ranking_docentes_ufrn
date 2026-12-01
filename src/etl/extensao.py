@@ -22,17 +22,13 @@ STATUS_EXECUTADOS = {
     "RECONSIDERAÇÃO APROVADA",
 }
 
-# Todos os tipos de atividade contam como ação de extensão coordenada (A04: "registrar quais
-# tipos foram contados"). A decisão é não filtrar por tipo — a situação já separa o que foi
-# executado/aprovado do que foi devolvido/cancelado. O detalhamento por tipo vai para o relatório.
-TIPOS_CONTADOS = {"PROJETO", "EVENTO", "CURSO", "PRODUTO", "PROGRAMA", "PRESTAÇÃO DE SERVIÇOS"}
-
+# Todos os tipos de atividade contam; a contagem por tipo × situação vai para TIPOS_PATH
 MOTIVO_NOME_AMBIGUO = "nome ambiguo no cadastro (falha de vinculo)"
 TIPOS_PATH = PROCESSED / "extensao_tipos_situacoes.csv"
 
 
 def _relatorio_tipos(ext: pd.DataFrame) -> pd.DataFrame:
-    """Tipo de atividade × situação das ações contadas (evidência da decisão da A04)."""
+    """Tipo de atividade × situação das ações contadas."""
     report = (
         ext.groupby(["tipo_atividade", "situacao"], dropna=False)
         .agg(n_atividades=("id_atividade", "nunique"))

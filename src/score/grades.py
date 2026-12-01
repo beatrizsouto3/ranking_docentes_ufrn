@@ -84,7 +84,7 @@ def dimension_grades(normalized, structural, config, redistribute_structural=Tru
 
     `redistribute_structural=False` desliga a redistribuição da ausência estrutural (hoje, só
     projetos de pesquisa em 2019): o peso dela continua no denominador e o indicador entra como 0,
-    em vez de ser repassado aos presentes (21%/14%). Serve à análise de sensibilidade (D07) —
+    em vez de ser repassado aos presentes (21%/14%). Serve à análise de sensibilidade;
     ausência individual continua redistribuída nos dois modos.
     """
     grades = pd.DataFrame(index=normalized.index)

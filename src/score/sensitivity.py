@@ -1,4 +1,4 @@
-"""Análise de sensibilidade e validação do score (D07).
+"""Análise de sensibilidade e validação do score.
 
 Gera em `data/processed/curadoria/`:
   - `correlacao_indicadores.csv`      — correlação de Pearson e de Spearman entre os nove
@@ -28,7 +28,7 @@ OUTPUT_DIR = PROCESSED / "curadoria"
 INDICATORS = ["avaliacao", "aprovacao", "trancamento", "reprovacao", "projetos_ensino",
               "producao", "projetos_pesquisa", "bolsistas_ic", "acoes_extensao"]
 
-# Pesos finais (Destaque, Evolução, Consistência) testados — plano 01/12.
+# Pesos finais (Destaque, Evolução, Consistência) testados
 FINAL_WEIGHTS = {
     "50/30/20": {"highlight": 50, "evolution": 30, "consistency": 20},
     "40/40/20": {"highlight": 40, "evolution": 40, "consistency": 20},
@@ -69,6 +69,13 @@ def _rank_overlap(a: list[str], b: list[str]) -> int:
     return len(set(a) & set(b))
 
 
+def _profile_changes(a: pd.DataFrame, b: pd.DataFrame) -> int:
+    """Docentes com perfil diferente entre duas execuções; sem perfil nas duas não é mudança."""
+    profile_a = a.set_index("siape")["perfil"]
+    profile_b = b.set_index("siape")["perfil"].reindex(profile_a.index)
+    return int((profile_a.fillna("") != profile_b.fillna("")).sum())
+
+
 def correlacoes(eligible, teaching, research, extension) -> pd.DataFrame:
     """Correlação de Pearson e de Spearman entre os nove indicadores (brutos, por siape × ano)."""
     base = eligible[["siape"]].astype({"siape": str}).merge(
@@ -85,11 +92,18 @@ def correlacoes(eligible, teaching, research, extension) -> pd.DataFrame:
 
 
 def sensibilidade_pesos(eligible, teaching, research, extension) -> pd.DataFrame:
-    """Compara o ranking entre os três conjuntos de pesos finais: top 10, Spearman do ranking e score."""
-    variants = {}
-    for label, weights in FINAL_WEIGHTS.items():
-        scores, _, _, _ = run_full(eligible, teaching, research, extension, _config_with(weights))
-        variants[label] = scores
+    """Compara o ranking entre os três conjuntos de pesos finais: top 10, Spearman do ranking e score.
+
+    Notas e perfis não dependem dos pesos finais, então são calculados uma vez só.
+    """
+    indicators = merge_indicators(eligible, teaching, research, extension, PERIOD_YEARS)
+    grades = year_grades(indicators, load_config())
+    ranked_ids = ranked_siapes(grades, PERIOD_YEARS)
+    _, assignment, _ = build_profiles(grades, ranked_ids)
+    variants = {
+        label: contract_scores(build_scores(grades, assignment, ranked_ids, _config_with(weights), PERIOD_YEARS))
+        for label, weights in FINAL_WEIGHTS.items()
+    }
 
     base = variants["50/30/20"]
     rows = []
@@ -101,14 +115,11 @@ def sensibilidade_pesos(eligible, teaching, research, extension) -> pd.DataFrame
         other = scores[~scores["incompleto"]].set_index("siape")["score"]
         common = ranked.index.intersection(other.index)
         rho = ranked.loc[common].corr(other.loc[common], method="spearman")
-        mudancas = int((scores.set_index("siape")["perfil"].sort_index()
-                        != base.set_index("siape")["perfil"].sort_index()).sum())
         rows.append({
             "pesos": label,
             "top10_em_comum": _rank_overlap(base_top, other_top),
             "spearman_ranking": round(float(rho), 4),
             "score_medio": round(float(other.mean()), 2),
-            "mudancas_de_perfil": mudancas,
         })
 
     # Também registra o próprio baseline (top 10 de referência)
@@ -117,7 +128,6 @@ def sensibilidade_pesos(eligible, teaching, research, extension) -> pd.DataFrame
         "top10_em_comum": 10,
         "spearman_ranking": 1.0,
         "score_medio": round(float(base[~base["incompleto"]]["score"].mean()), 2),
-        "mudancas_de_perfil": 0,
     }])
     return pd.concat([baseline, pd.DataFrame(rows)], ignore_index=True)
 
@@ -125,26 +135,30 @@ def sensibilidade_pesos(eligible, teaching, research, extension) -> pd.DataFrame
 def sensibilidade_redistribuicao(eligible, teaching, research, extension) -> pd.DataFrame:
     """Efeito de 2019 com vs sem a redistribuição do peso de projetos sobre o score e seus componentes."""
     config = load_config()
-    scores_com, _, notas_com, _ = run_full(eligible, teaching, research, extension, config,
-                                           redistribute_structural=True)
-    scores_sem, _, notas_sem, _ = run_full(eligible, teaching, research, extension, config,
-                                           redistribute_structural=False)
+    scores_com, perfis_com, notas_com, _ = run_full(eligible, teaching, research, extension, config,
+                                                    redistribute_structural=True)
+    scores_sem, perfis_sem, notas_sem, _ = run_full(eligible, teaching, research, extension, config,
+                                                    redistribute_structural=False)
 
     ranked = scores_com[~scores_com["incompleto"]].set_index("siape")
     ranked_sem = scores_sem[~scores_sem["incompleto"]].set_index("siape")
     common = ranked.index.intersection(ranked_sem.index)
 
-    mudaram_perfil = int((scores_sem.set_index("siape")["perfil"].sort_index()
-                          != scores_com.set_index("siape")["perfil"].sort_index()).sum())
+    # P1..Pk só são comparáveis entre as execuções se o k for o mesmo
+    k_com, k_sem = int(perfis_com["k"].iloc[0]), int(perfis_sem["k"].iloc[0])
     top_com, top_sem = _top10(scores_com), _top10(scores_sem)
 
     nota_p_2019_com = notas_com[notas_com["ano"] == 2019]["nota_p"]
     nota_p_2019_sem = notas_sem[notas_sem["ano"] == 2019]["nota_p"]
 
     rows = [{
+        "metrica": "k_com_e_sem",
+        "valor": k_com if k_com == k_sem else np.nan,
+        "detalhe": f"k com redistribuição = {k_com}, sem = {k_sem}",
+    }, {
         "metrica": "docentes_com_perfil_diferente",
-        "valor": mudaram_perfil,
-        "detalhe": "entre os 1555 elegíveis",
+        "valor": _profile_changes(scores_com, scores_sem) if k_com == k_sem else np.nan,
+        "detalhe": f"entre os {eligible['siape'].nunique()} elegíveis",
     }, {
         "metrica": "top10_em_comum",
         "valor": _rank_overlap(top_com, top_sem),
