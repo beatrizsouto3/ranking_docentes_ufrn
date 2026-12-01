@@ -167,12 +167,16 @@ def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
     df["soma_ponderada"] = df["media_turma"].fillna(0) * df["peso_proxy"]
     df["ano"] = df["ano"].astype(int)
     grouped = df.groupby(["siape", "ano"], as_index=False).agg(
-        n_respondentes=("peso_proxy", "sum"), soma_ponderada=("soma_ponderada", "sum"),
+        n_discentes_proxy=("peso_proxy", "sum"), soma_ponderada=("soma_ponderada", "sum"),
         n_turmas_avaliadas=("peso_proxy", lambda s: int((s > 0).sum())))
-    grouped["avaliacao"] = (grouped["soma_ponderada"] / grouped["n_respondentes"].where(
-        grouped["n_respondentes"] >= 10)).astype(float)
-    grouped["n_respondentes"] = grouped["n_respondentes"].astype("Int64")
-    grouped = grouped[["siape", "ano", "avaliacao", "n_respondentes", "n_turmas_avaliadas"]]
+    grouped["avaliacao"] = (grouped["soma_ponderada"] / grouped["n_discentes_proxy"].where(
+        grouped["n_discentes_proxy"] >= 10)).astype(float)
+    # Decisão do grupo: a avaliação é obrigatória para rematrícula; equiparar
+    # qtd_discentes (tamanho da turma) a respostas. A fonte não mede ambas em
+    # colunas separadas, então o relatório registra explicitamente a premissa.
+    grouped["n_respondentes"] = grouped["n_discentes_proxy"].astype("Int64")
+    grouped = grouped[["siape", "ano", "avaliacao", "n_respondentes", "n_discentes_proxy",
+                       "n_turmas_avaliadas"]]
     diag = {"linhas_periodo": int(evaluation["ano"].isin(map(str, PERIOD_YEARS)).sum()),
             "linhas_sem_ponte": lost, "linhas_docente_fora_populacao": outside,
             "linhas_turma_fora_filtros_b02": excluded_class,
@@ -181,11 +185,13 @@ def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
             "linhas_qtd_discentes_zero_fonte": class_size_zero,
             "linhas_qtd_discentes_zero_elegiveis": zero_weight,
             "linhas_media_invalida": int(invalid.sum()),
-            "metodo": "média por turma ponderada por qtd_discentes; mínimo anual de 10 pelo proxy",
+            "metodo": "média por turma ponderada por qtd_discentes; mínimo anual de 10 sob a premissa de participação integral",
             "respondentes_disponiveis": False,
             "limiar_dez_respondentes_verificavel": False,
             "limiar_dez_proxy_aplicado": True,
-            "interpretacao_n_respondentes": "estimativa pela soma de qtd_discentes das turmas com média válida",
+            "premissa_participacao_integral": True,
+            "interpretacao_n_respondentes": "estimado pela soma de qtd_discentes sob a premissa de resposta obrigatória",
+            "interpretacao_n_discentes_proxy": "soma de qtd_discentes das turmas com média válida",
             "dicionario_fonte": EVALUATION_DICTIONARY_URL,
             "obrigatoriedade_fonte": EVALUATION_MANDATORY_URL}
     return grouped, diag
@@ -230,7 +236,7 @@ def assemble(eligible: pd.DataFrame, rates: pd.DataFrame, evaluation: pd.DataFra
         if row.n_turmas_validas < MIN_CLASSES:
             missing.append("menos de 2 turmas validas")
         if pd.isna(row.avaliacao):
-            if pd.notna(row.n_respondentes) and row.n_respondentes < 10:
+            if pd.notna(row.n_discentes_proxy) and row.n_discentes_proxy < 10:
                 missing.append("menos de 10 discentes no proxy da avaliacao")
             else:
                 missing.append("avaliacao ausente ou sem vinculo validado")
@@ -270,7 +276,8 @@ def _sample_check(result: pd.DataFrame, valid_classes: pd.DataFrame,
     return {"siape": siape, "ano": year, "ids_turma": classes["id_turma"].tolist(),
             "matriculas_no_denominador": int(counts["denominador"]),
             "aprovados": int(counts["aprovado"]), "linhas_avaliacao": len(evaluation),
-            "media_avaliacao": float(avg), "projetos_ativos": int(active)}
+            "media_avaliacao": float(avg), "n_discentes_proxy": int(weights[valid].sum()),
+            "projetos_ativos": int(active)}
 
 
 def run() -> tuple[pd.DataFrame, dict]:
@@ -307,10 +314,28 @@ def run() -> tuple[pd.DataFrame, dict]:
     summary = coverage.groupby(["ano", "centro"], dropna=False).agg(
         docentes=("siape", "size"), avaliacao=("avaliacao", "count"),
         aprovacao=("aprovacao", "count"), projetos=("projetos_ensino", "count")).reset_index()
+    matricula_totals = {key: sum(details[key] for details in source["matriculas"].values())
+                        for key in ("linhas_lidas", "linhas_sem_chave", "linhas_repetidas_por_unidade",
+                                    "pares_status_administrativo", "pares_resultados_conflitantes")}
     quality = {"recorte": list(PERIOD_YEARS), "n_docentes": len(eligible),
                "populacao_fonte": "data/processed/elegiveis.parquet" if
                    (PROCESSED / "elegiveis.parquet").exists() else "ETL local provisório de D02",
                "linhas_ensino_ano": len(result), "fontes": source,
+               "balanco_linhas": {
+                   "turmas_lidas": len(classes),
+                   "pares_turma_docente_duplicados_corrigidos": filters["pares_turma_docente_duplicados"],
+                   "pares_turma_docente_descartados_por_filtros": (
+                       filters["linhas_iniciais"] - filters["pares_turma_docente_duplicados"] - len(valid_classes)),
+                   "matriculas": matricula_totals,
+                   "avaliacoes_lidas_periodo": eval_diag["linhas_periodo"],
+                   "avaliacoes_sem_ponte": eval_diag["linhas_sem_ponte"],
+                   "avaliacoes_fora_populacao": eval_diag["linhas_docente_fora_populacao"],
+                   "avaliacoes_fora_turmas_validas": eval_diag["linhas_turma_fora_filtros_b02"],
+                   "projetos_lidos": proj_diag["linhas_lidas"],
+                   "projetos_duplicados_corrigidos": proj_diag["duplicatas"],
+                   "projetos_datas_invalidas_descartados": proj_diag["datas_invalidas"],
+                   "componentes_malformados_descartados": malformed_components,
+               },
                "componentes_linhas_malformadas": malformed_components,
                "turmas_filtros": filters, "avaliacao": eval_diag, "projetos_ensino": proj_diag,
                "nulos": {col: int(result[col].isna().sum()) for col in CONTRACT},

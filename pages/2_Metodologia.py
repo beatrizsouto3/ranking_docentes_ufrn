@@ -56,6 +56,11 @@ e 14%, mantendo Pesquisa em 35%.
 - Reprovação alta não significa professor ruim.
 - A avaliação dos alunos é muito concentrada no topo (mediana ≈ 9,6/10) e
   diferencia pouco.
+- A fonte de avaliação informa o tamanho da turma (`qtd_discentes`), sem uma
+  contagem separada de respostas. Adotamos a premissa de participação integral
+  definida pelo grupo, com base na exigência de avaliação para rematrícula na
+  UFRN. Assim, `n_respondentes` é uma estimativa igual à soma de
+  `qtd_discentes`, não uma contagem medida diretamente.
 - A produção vem dos indicadores do SIGAA; quem não está na lista tem produção
   **ausente**, não zero.
 - Bolsistas e projetos dependem da ponte `id_docente → siape` (validação de
