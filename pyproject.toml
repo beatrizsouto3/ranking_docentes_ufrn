@@ -1,0 +1,4 @@
+# Só configuração de ferramentas; o código roda da raiz com `python -m src.<pasta>.<modulo>`
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

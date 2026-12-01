@@ -1,14 +1,12 @@
 """Baixa do portal dados.ufrn.br (API CKAN) os arquivos da janela 2017–2019 para data/raw/.
 
 Uso (na raiz do repositório):
-  python src/collect_portal.py --dry-run   # só confere se cada arquivo existe no portal
-  python src/collect_portal.py             # baixa o que falta (pula o que já existe)
+  python -m src.collection.collect_portal --dry-run   # só confere se cada arquivo existe no portal
+  python -m src.collection.collect_portal             # baixa o que falta (pula o que já existe) e refaz o registro_coleta.csv
 
-Se der erro de certificado: SEM_SSL=1 python src/collect_portal.py
+Se der erro de certificado: SEM_SSL=1 python -m src.collection.collect_portal
 """
 import argparse
-import csv
-import datetime as dt
 import os
 import re
 import time
@@ -17,7 +15,7 @@ from pathlib import Path
 import requests
 
 API = "https://dados.ufrn.br/api/3/action"
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
 HEADERS = {"User-Agent": "ranking-docentes-ufrn (trabalho academico)"}
 VERIFY_SSL = os.environ.get("SEM_SSL") != "1"
 
@@ -36,12 +34,17 @@ MANIFEST = {
     "unidades": ["unidades.csv", "unidadesacademica.csv"],
 }
 
-# O portal atual veio sem coordenador nos projetos de pesquisa; usamos a cópia de 02/2019 do Wayback
+# Cópias antigas do Wayback: projetos com coordenador (o portal atual veio sem) e o cadastro de 02/2019,
+# que ainda lista quem saiu da UFRN depois de 2019 (medição do viés de sobrevivência)
 LEGACY = {
     "projetos_pesquisa": {
         "projetos-de-pesquisa.csv": "https://web.archive.org/web/20190219id_/http://dados.ufrn.br/dataset/"
         "e48162fa-0668-4098-869a-8aacfd177f9f/resource/3f12a9a4-7084-43e7-a4ac-091a8ae14020/download/"
         "projetos-de-pesquisa.csv",
+    },
+    "docentes_2019": {
+        "docentes.csv": "https://web.archive.org/web/20190203id_/http://dados.ufrn.br/dataset/"
+        "8bf1a468-48ff-4f4d-95ee-b17b7a3a5592/resource/ff0a457e-76fa-4aca-ad99-48aebd7db070/download/docentes.csv",
     },
 }
 
@@ -91,30 +94,27 @@ def main():
     if dry_run:
         return
 
-    log_path = RAW / "registro_coleta.csv"
-    is_new = not log_path.exists()
     RAW.mkdir(parents=True, exist_ok=True)
-    with log_path.open("a", newline="", encoding="utf-8") as log_file:
-        log = csv.writer(log_file)
-        if is_new:
-            log.writerow(["base", "arquivo", "url", "ultima_modificacao_portal", "data_download", "responsavel"])
-        jobs = [(folder, name, *available[name]) for folder, names in MANIFEST.items() for name in names]
-        jobs += [(folder, name, url, "2019-02-19") for folder, files in LEGACY.items() for name, url in files.items()]
-        for folder, name, url, modified in jobs:
-            (RAW / folder).mkdir(parents=True, exist_ok=True)
-            target = RAW / folder / name
-            if target.exists():
-                print(f"  já existe, pulando: {folder}/{name}")
-                continue
-            print(f"  baixando {folder}/{name} ...")
-            content = fetch(url).content
-            if re.match(rb"\s*<(!doctype|html)", content[:200], re.I):
-                print(f"  ATENÇÃO: veio HTML em vez de CSV, não salvei: {name}")
-                continue
-            target.write_bytes(content)
-            log.writerow([folder, name, url, modified, dt.date.today().isoformat(), ""])
-            log_file.flush()
-            time.sleep(1)
+    jobs = [(folder, name, available[name][0]) for folder, names in MANIFEST.items() for name in names]
+    jobs += [(folder, name, url) for folder, files in LEGACY.items() for name, url in files.items()]
+    for folder, name, url in jobs:
+        (RAW / folder).mkdir(parents=True, exist_ok=True)
+        target = RAW / folder / name
+        if target.exists():
+            print(f"  já existe, pulando: {folder}/{name}")
+            continue
+        print(f"  baixando {folder}/{name} ...")
+        content = fetch(url).content
+        if re.match(rb"\s*<(!doctype|html)", content[:200], re.I):
+            print(f"  ATENÇÃO: veio HTML em vez de CSV, não salvei: {name}")
+            continue
+        target.write_bytes(content)
+        time.sleep(1)
+
+    # Importado aqui porque manifest.py importa as listas deste módulo
+    from src.collection.manifest import write_manifest
+
+    write_manifest({name: available[name] for names in MANIFEST.values() for name in names})
     print("Pronto.")
 
 

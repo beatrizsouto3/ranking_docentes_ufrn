@@ -18,7 +18,7 @@ DELETE=0
 [ -e "$BACKUP" ] && { echo "Já existe $BACKUP; apague ou renomeie antes de rodar de novo."; exit 1; }
 
 # 1) Confere o portal antes de mexer em qualquer coisa
-$PYTHON src/collect_portal.py --dry-run
+$PYTHON -m src.collection.collect_portal --dry-run
 
 # 2) Guarda os dados antigos (brutos e derivados)
 mkdir -p "$BACKUP"
@@ -30,7 +30,7 @@ mkdir -p data/raw/projetos_pesquisa data/processed
 cp "$BACKUP/raw/projetos_pesquisa/projetos-de-pesquisa.csv" data/raw/projetos_pesquisa/
 
 # 4) Baixa os dados novos (se falhar, o backup continua intacto)
-$PYTHON src/collect_portal.py
+$PYTHON -m src.collection.collect_portal
 
 # 5) Apaga o backup só se pedido
 if [ "$DELETE" = 1 ]; then
@@ -39,4 +39,4 @@ if [ "$DELETE" = 1 ]; then
 else
     echo "Dados antigos guardados em $BACKUP (apague com: rm -rf $BACKUP)."
 fi
-echo "Pronto. Próximo passo: adaptar src/raw_io.py e src/eligible.py (ver docs/caderno.md)."
+echo "Pronto. Próximo passo: adaptar src/common/raw_io.py e src/population/eligible.py (ver docs/caderno.md)."

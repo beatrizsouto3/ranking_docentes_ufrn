@@ -20,9 +20,9 @@ echo ">> Instalando dependências..."
 
 # 2) Download (~500 MB; as matrículas são as maiores)
 echo ">> Baixando dados do portal dados.ufrn.br..."
-if ! .venv/bin/python src/collect_portal.py; then
+if ! .venv/bin/python -m src.collection.collect_portal; then
     echo ">> Falhou com SSL; tentando sem verificação (dados públicos, só leitura)..."
-    SEM_SSL=1 .venv/bin/python src/collect_portal.py
+    SEM_SSL=1 .venv/bin/python -m src.collection.collect_portal
 fi
 
 echo ">> Pronto! Dados em data/raw/ (registro em data/raw/registro_coleta.csv)."

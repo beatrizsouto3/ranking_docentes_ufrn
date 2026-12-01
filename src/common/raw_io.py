@@ -1,25 +1,22 @@
-"""Leitura padronizada dos CSVs brutos do dados.ufrn.br (cópias do Wayback)."""
+"""Leitura padronizada dos CSVs brutos do dados.ufrn.br (portal atual e cópias antigas do Wayback)."""
 import csv
 import unicodedata
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 
-PERIOD_YEARS = (2014, 2015, 2016)
+PERIOD_YEARS = (2017, 2018, 2019)
 SEMESTERS = [f"{y}.{s}" for y in PERIOD_YEARS for s in (1, 2)]
 
-# Nome do arquivo muda de padrão entre anos; fica a captura mais recente de cada semestre
-ENROLLMENT_FILES = {
-    "2014.1": "matricula-componente-20141.csv",
-    "2014.2": "matricula-componente-20142.csv",
-    "2015.1": "matriculas-de-2015.1.csv",
-    "2015.2": "matriculas-de-2015.2.csv",
-    "2016.1": "matriculas-de-2016.1.csv",
-    "2016.2": "matriculas-de-2016.2.csv",
-}
+# No portal todos os semestres seguem o padrão matricula-componente-AAAAS.csv
+ENROLLMENT_FILES = {semester: f"matricula-componente-{semester.replace('.', '')}.csv" for semester in SEMESTERS}
+
+# Cadastro atual (portal, só quem ainda está na UFRN) e cópia de 02/2019 (Wayback, mede o viés)
+TEACHERS_FILE = "docentes/docentes.csv"
+TEACHERS_2019_FILE = "docentes_2019/docentes.csv"
 
 VALID_COMPONENT_TYPES = {"DISCIPLINA", "MÓDULO", "ATIVIDADE", "BLOCO"}
 
