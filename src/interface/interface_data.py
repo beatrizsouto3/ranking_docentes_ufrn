@@ -1,9 +1,4 @@
-"""Carregamento de dados para a interface Streamlit (A06/A07).
-
-Cada tabela do contrato é lida de `data/processed/` (dado real) e, se não
-existir, de `data/processed/mock/` (dado de teste). Assim a interface funciona
-antes de todos os ETLs reais chegarem, como o contrato prevê.
-"""
+"""Lê as tabelas do contrato de data/processed/ (real) ou, se faltarem, de data/processed/mock/."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,12 +15,13 @@ CONTRACT_TABLES = {
     "ensino_ano": "Ensino",
     "pesquisa_ano": "Pesquisa",
     "extensao_ano": "Extensão",
+    "notas_ano": "Notas anuais",
+    "perfis": "Perfis",
     "scores": "Scores",
 }
 
 
 def load(name: str) -> pd.DataFrame | None:
-    """Lê `data/processed/<name>.parquet` (ou o mock), retornando None se não há."""
     for base in (PROCESSED, MOCK):
         path = base / f"{name}.parquet"
         if path.exists():
@@ -34,7 +30,6 @@ def load(name: str) -> pd.DataFrame | None:
 
 
 def source(name: str) -> str:
-    """Diz de onde a tabela veio: 'real', 'mock' ou 'ausente'."""
     if (PROCESSED / f"{name}.parquet").exists():
         return "real"
     if (MOCK / f"{name}.parquet").exists():

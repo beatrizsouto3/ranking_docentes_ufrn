@@ -1,10 +1,4 @@
-"""Entrega e auditoria dos Parquets da trilha do Alan (A05).
-
-Garante o contrato (1 linha por `siape × ano`), escreve os Parquets e produz o
-relatório de qualidade com linhas lidas/descartadas, nulos versus zeros,
-cobertura, duplicatas, outliers e cardinalidade — evidência de curadoria que o
-tasks.md exige além dos Parquets.
-"""
+"""Confere a cardinalidade, grava os Parquets e monta o relatório de qualidade de Pesquisa e Extensão."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -18,10 +12,7 @@ PROCESSED = ROOT / "data" / "processed"
 
 
 def test_cardinalidade(df: pd.DataFrame, name: str, n_docentes: int) -> None:
-    """Garante 1 linha por (siape, ano) e que nenhuma junção multiplicou linhas.
-
-    Levanta AssertionError em qualquer violação do contrato.
-    """
+    """Falha se não houver exatamente 1 linha por siape e ano."""
     expected = n_docentes * len(PERIOD_YEARS)
 
     dup = df.duplicated(subset=["siape", "ano"]).sum()
@@ -37,7 +28,6 @@ def test_cardinalidade(df: pd.DataFrame, name: str, n_docentes: int) -> None:
 
 
 def write_parquet(df: pd.DataFrame, name: str) -> Path:
-    """Escreve `data/processed/<name>.parquet` e retorna o caminho."""
     PROCESSED.mkdir(parents=True, exist_ok=True)
     path = PROCESSED / f"{name}.parquet"
     df.to_parquet(path, index=False)
@@ -45,7 +35,6 @@ def write_parquet(df: pd.DataFrame, name: str) -> Path:
 
 
 def resumo_cobertura(df: pd.DataFrame, value_col: str) -> dict:
-    """Resumo simples de cobertura (fração de linhas não nulas e > 0)."""
     total = len(df)
     non_null = int(df[value_col].notna().sum())
     above_zero = int((df[value_col].fillna(0) > 0).sum())
@@ -53,7 +42,6 @@ def resumo_cobertura(df: pd.DataFrame, value_col: str) -> dict:
 
 
 def outliers(series: pd.Series) -> dict:
-    """Estatísticas básicas para detectar extremos (min, p95, p99, max)."""
     s = pd.to_numeric(series, errors="coerce").dropna()
     if s.empty:
         return {"n": 0, "min": None, "p95": None, "p99": None, "max": None}
@@ -67,7 +55,6 @@ def outliers(series: pd.Series) -> dict:
 
 
 def _origem_arquivos(inventario: dict | None) -> dict:
-    """Mapa arquivo -> origem (portal/wayback) a partir do inventário (A01)."""
     if not inventario:
         return {}
     out = {}
@@ -79,7 +66,6 @@ def _origem_arquivos(inventario: dict | None) -> dict:
 
 
 def _linhas_descartadas(inventario: dict | None) -> dict:
-    """Linhas malformadas/descartadas por arquivo (linhas lidas vs descartadas)."""
     if not inventario:
         return {}
     out = {}
@@ -91,7 +77,6 @@ def _linhas_descartadas(inventario: dict | None) -> dict:
 
 
 def _duplicatas(inventario: dict | None) -> dict:
-    """Duplicatas de chave por arquivo (siape na produção, id_atividade na extensão)."""
     if not inventario:
         return {}
     out = {}
@@ -111,7 +96,6 @@ def relatorio_qualidade(
     vinculo: dict | None = None, inventario: dict | None = None,
     diag_pesquisa: dict | None = None,
 ) -> dict:
-    """Monta o dicionário do relatório de qualidade (A05)."""
     rel = {
         "n_docentes": n_docentes,
         "anos": list(PERIOD_YEARS),
@@ -152,7 +136,6 @@ def relatorio_qualidade(
 
 
 def salvar_relatorio(rel: dict) -> Path:
-    """Grava o relatório de qualidade como JSON em data/processed/."""
     import json
 
     PROCESSED.mkdir(parents=True, exist_ok=True)

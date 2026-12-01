@@ -1,19 +1,5 @@
-"""ETL de Extensão — trilha do Alan (A04).
-
-Deduplica por `id_atividade` (as duplicatas são uma linha por local de
-realização), filtra o ano/situação (apenas ações efetivamente executadas ou
-aprovadas), liga o coordenador ao docente pelo nome normalizado — aceito
-somente quando o nome é único no cadastro — e gera o relatório dos nomes
-ambíguos e não encontrados.
-
-Contrato de saída (tasks.md, seção 1):
-    extensao_ano.parquet = `siape`, `ano`, `acoes_extensao`,
-    `motivo_ausencia_extensao`.
-
-Zero observado (docente único que não coordenou nada) difere de falha de
-vínculo (nome ambíguo, que não permite atribuir ações): no segundo caso a ação
-fica nula e o motivo é registrado.
-"""
+"""Gera extensao_ano ligando o coordenador pelo nome normalizado, só quando o nome é único.
+Homônimos ficam nulos com motivo; quem não coordenou nada fica com zero."""
 from __future__ import annotations
 
 import pandas as pd
@@ -26,9 +12,7 @@ AMBIGUOS_PATH = PROCESSED / "extensao_nomes_ambiguos.csv"
 
 CONTRACT_COLS = ["siape", "ano", "acoes_extensao", "motivo_ausencia_extensao"]
 
-# Situações que contam como ação efetivamente executada/aprovada. Propostas
-# devolvidas, recusadas, canceladas ou removidas ficam de fora (A04: "conferir
-# situação").
+# Só ações executadas ou aprovadas; devolvidas, recusadas e canceladas ficam fora
 STATUS_EXECUTADOS = {
     "CONCLUÍDA",
     "PENDENTE DE RELATÓRIO",
@@ -42,11 +26,7 @@ MOTIVO_NOME_AMBIGUO = "nome ambiguo no cadastro (falha de vinculo)"
 
 
 def _relatorio_ambigudos(extensao: pd.DataFrame, docentes: pd.DataFrame) -> pd.DataFrame:
-    """Relatório de coordenadores que não ligaram a um docente único.
-
-    `motivo` é AMBIGUO quando o nome normalizado existe 2+ vezes no cadastro, e
-    NAO_ENCONTRADO quando não existe nenhuma vez.
-    """
+    """Coordenadores sem vínculo: AMBIGUO (homônimo no cadastro) ou NAO_ENCONTRADO."""
     name_counts = normalize_name(docentes["nome"]).value_counts()
 
     unlinked = extensao[extensao["siape"].isna()]
@@ -63,13 +43,12 @@ def _relatorio_ambigudos(extensao: pd.DataFrame, docentes: pd.DataFrame) -> pd.D
 
 
 def build_extensao_ano(docentes: pd.DataFrame) -> pd.DataFrame:
-    """Monta `extensao_ano` no formato do contrato (1 linha por siape × ano)."""
     nome_map = nome_to_siape(docentes)
     ambiguos = nomes_ambiguos(docentes)
 
     ext = read_raw("extensao/atividades-extensao.csv")
     ext = ext[ext["ano_projeto"].isin([str(y) for y in PERIOD_YEARS])].copy()
-    ext = ext.drop_duplicates(subset="id_atividade")
+    ext = ext.drop_duplicates(subset="id_atividade")  # uma linha por local de realização
     ext = ext[ext["situacao"].isin(STATUS_EXECUTADOS)]
 
     ext["coordenador_norm"] = normalize_name(ext["coordenador"])
@@ -85,7 +64,6 @@ def build_extensao_ano(docentes: pd.DataFrame) -> pd.DataFrame:
     )
     cnt["ano"] = cnt["ano"].astype("int64")
 
-    # grade siape × ano
     grid = (
         docentes[["siape"]]
         .drop_duplicates()
@@ -93,11 +71,9 @@ def build_extensao_ano(docentes: pd.DataFrame) -> pd.DataFrame:
     )
     out = grid.merge(cnt, on=["siape", "ano"], how="left")
 
-    # zero observado para quem não coordenou nada (nome único)
     out["acoes_extensao"] = out["acoes_extensao"].fillna(0)
     out["motivo_ausencia_extensao"] = None
 
-    # nome ambíguo: não dá para atribuir ações → nulo + motivo
     mask_amb = out["siape"].isin(ambiguos)
     out.loc[mask_amb, "acoes_extensao"] = pd.NA
     out.loc[mask_amb, "motivo_ausencia_extensao"] = MOTIVO_NOME_AMBIGUO
@@ -113,7 +89,6 @@ def build_extensao_ano(docentes: pd.DataFrame) -> pd.DataFrame:
 
 
 def relatorio_ambigudos() -> pd.DataFrame | None:
-    """Lê o relatório de nomes ambíguos/não encontrados gerado, se existir."""
     if AMBIGUOS_PATH.exists():
         return pd.read_csv(AMBIGUOS_PATH, dtype=str)
     return None
