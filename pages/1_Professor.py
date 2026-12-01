@@ -1,13 +1,4 @@
-"""Interface Streamlit — Detalhe do professor (A07).
-
-Mostra o perfil, os componentes do score (Destaque/Evolução/Consistência), os
-indicadores anuais por dimensão (Ensino/Pesquisa/Extensão), os indicadores
-ausentes e a regra de redistribuição de 2019. As notas E/P/X e o perfil são
-calculados pelo Davi (D05); enquanto não chegam, os indicadores brutos que as
-alimentam são exibidos.
-
-Uso: `streamlit run app.py` e abrir a página "Professor" no menu lateral.
-"""
+"""Tela de detalhe do professor: score, perfil e indicadores por ano."""
 from __future__ import annotations
 
 import pandas as pd
@@ -57,8 +48,7 @@ if scores is not None:
 st.markdown("### Indicadores por ano")
 st.caption(
     "As notas E (Ensino), P (Pesquisa) e X (Extensão), o perfil e o score final são "
-    "calculados pelo Davi (D04–D06). Abaixo estão os indicadores brutos que as "
-    "alimentam."
+    "calculados a partir dos indicadores brutos abaixo."
 )
 
 frames = []

@@ -1,15 +1,5 @@
-"""Inventário de Pesquisa e Extensão — trilha do Alan (A01).
-
-Mede esquema, anos reais, nulos, duplicatas, extremos e chaves das fontes de
-Pesquisa/Extensão, e confirma as premissas do contrato:
-
-- produção `indicadores-pesquisa-2017/18/19` liga por `siape` (sem ponte);
-- projetos têm coordenador confiável só em 2017–2018 (2019 fica nulo);
-- bolsistas usam `id_orientador` no espaço `id_docente` (precisam da ponte);
-- extensão liga o coordenador por nome normalizado (só nomes únicos).
-
-Uso: `.venv\\Scripts\\python -m src.etl.inventario`  (imprime e grava evidência).
-"""
+"""Inventário das fontes de Pesquisa e Extensão: esquema, anos, nulos, duplicatas e chaves.
+Uso: python -m src.etl.inventario"""
 from __future__ import annotations
 
 import json
@@ -26,19 +16,13 @@ MANIFEST_PATH = ROOT / "data" / "raw" / "registro_coleta.csv"
 
 
 def _manifest() -> pd.DataFrame:
-    """Lê o manifesto de coleta (registro_coleta.csv) como texto."""
     if not MANIFEST_PATH.exists():
         return pd.DataFrame()
     return pd.read_csv(MANIFEST_PATH, dtype=str, encoding="utf-8-sig")
 
 
 def origem_de(arquivo: str) -> dict:
-    """Origem de um arquivo (portal atual x cópia antiga do Wayback) e data do download.
-
-    A coluna `fonte` do manifesto diz se o arquivo veio do portal atual ou de uma
-    cópia antiga do Wayback. O mesmo nome pode existir em duas pastas (ex.:
-    `docentes.csv` atual e de 2019), então o caminho relativo desempata.
-    """
+    """Fonte (portal ou Wayback) e data do download, pelo manifesto; a pasta desempata nomes iguais."""
     df = _manifest()
     if df.empty or not {"base", "arquivo", "fonte"} <= set(df.columns):
         return {"origem": None, "data_download": None}
@@ -65,8 +49,7 @@ def _produção() -> list[dict]:
         df = read_raw(rel)
         dup = df["siape"].duplicated().sum()
         nulls = int(df["siape"].isna().sum())
-        # Pontuação bruta (soma quantidade × pontos) para detectar valores
-        # extremos antes de qualquer normalização/limite a 100 (A01/A02).
+        # Pontuação bruta, antes da normalização, para achar extremos
         raw = pd.Series(0.0, index=df.index)
         for col in [c for c in points if c in df.columns]:
             raw = raw + to_number(df[col]).fillna(0) * points[col]
@@ -115,7 +98,7 @@ def _extensao() -> list[dict]:
 
 
 def _identificadores() -> dict:
-    """Análise do espaço de identificadores (para validar a decisão da ponte)."""
+    """Quanto cada id de projetos e bolsistas coincide com siape, id_servidor e id_docente."""
     docentes = read_raw("docentes/docentes.csv")
     # O cadastro atual não tem id_servidor; o de 02/2019 tem os dois identificadores
     docentes_2019 = read_raw(TEACHERS_2019_FILE, usecols=["id_servidor"])
@@ -143,7 +126,6 @@ def _identificadores() -> dict:
 
 
 def run() -> dict:
-    """Executa o inventário e devolve o dicionário-resumo."""
     inv = {
         "recorte": list(PERIOD_YEARS),
         "produção": _produção(),

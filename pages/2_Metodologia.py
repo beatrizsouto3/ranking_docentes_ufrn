@@ -1,4 +1,4 @@
-"""Interface Streamlit — Metodologia e limitações (A07)."""
+"""Tela de metodologia e limitações do ranking."""
 import streamlit as st
 
 st.set_page_config(page_title="Metodologia", page_icon="📐", layout="wide")

@@ -1,27 +1,5 @@
-"""ETL de Pesquisa — trilha do Alan (A02 produção e A03 projetos/bolsistas).
-
-A02 — Produção científica:
-    lê `indicadores-pesquisa-2017/18/19`, liga por `siape`, aplica os pontos da
-    seção 2.2 (lidos da configuração) e normaliza pelo P95 do centro/ano.
-    Centros com menos de 20 elegíveis e docentes sem centro usam o P95 da UFRN no ano.
-
-A03 — Projetos e bolsistas:
-    projetos = cópia com coordenador (2017–2018); 2019 fica nulo para todos com
-    flag de fonte indisponível. Projetos contam em cada ano em que estão ativos.
-    Bolsistas = discentes distintos por orientador/ano, ligados por `siape` via
-    ponte (com fallback); entram IC e IT nos três status do arquivo.
-
-Contrato de saída (tasks.md, seção 1):
-    pesquisa_ano.parquet = `siape`, `ano`, `producao`, `projetos_pesquisa`,
-    `bolsistas_ic`, `producao_ausente`, `projetos_pesquisa_ausente`,
-    `motivo_ausencia_pesquisa`.
-
-Zero observado, dado ausente e falha de vínculo são diferentes (tasks.md, l.15):
-    - `bolsistas_ic` é sempre 0+ (zero observado quando não há discentes);
-    - `producao` e `projetos_pesquisa` podem ser nulos (dado ausente), com flag;
-    - `producao_ausente` marca quem não está na base daquele ano;
-    - `projetos_pesquisa_ausente` marca a ausência estrutural de 2019.
-"""
+"""Gera pesquisa_ano: produção normalizada pelo P95 do centro, projetos e bolsistas de IC.
+Produção e projetos podem ser nulos (fora da base, 2019 sem projetos); bolsistas nunca são."""
 from __future__ import annotations
 
 import pandas as pd
@@ -30,7 +8,7 @@ from src.common.config import load_config
 from src.etl.docentes import PERIOD_YEARS, build_id_to_siape, siape_to_centro
 from src.common.raw_io import read_raw, read_raw_tolerant, to_number
 
-# A cópia de projetos com coordenador confiável cobre 2017–2018 (tasks.md, l.52).
+# Só a cópia de 2017–2018 tem coordenador confiável
 PROJETOS_ANOS_ATIVOS = (2017, 2018)
 
 # Abaixo disso o P95 do centro não tem sentido (STI, IH, EMUFRN têm 1–5 elegíveis)
@@ -45,9 +23,7 @@ CONTRACT_COLS = [
     "producao_ausente", "projetos_pesquisa_ausente", "motivo_ausencia_pesquisa",
 ]
 
-# Diagnóstico da última execução de `build_pesquisa_ano`, lido pelo pipeline
-# (A05) para registrar valores extremos antes do limite a 100 e a regra de
-# P95/máximo zero (A02). Zera a cada chamada.
+# Contadores da última execução de build_pesquisa_ano, lidos pelo relatório de qualidade
 DIAGNOSTICO: dict = {
     "producao_capped": 0,
     "producao_denom_zero": 0,
@@ -56,16 +32,11 @@ DIAGNOSTICO: dict = {
 
 
 def _production_points() -> dict:
-    """Pontos de cada item de produção (tasks.md, seção 2.2), vindos da config."""
     return load_config()["production_points"]
 
 
 def _raw_production(docentes: pd.DataFrame) -> pd.DataFrame:
-    """Soma `quantidade × pontos` por (siape, ano), só para quem está na população.
-
-    Retorna `siape`, `ano`, `raw`. Orientações e bancas não entram (ficam de fora
-    dos pontos, evitando sobreposição com bolsistas de IC).
-    """
+    """Soma quantidade × pontos por siape e ano; orientações e bancas ficam fora para não repetir bolsistas."""
     points = _production_points()
     eligible = set(docentes["siape"].astype(str))
     frames = []
@@ -80,15 +51,8 @@ def _raw_production(docentes: pd.DataFrame) -> pd.DataFrame:
 
 
 def _normalize_by_centro(prod: pd.DataFrame, docentes: pd.DataFrame) -> tuple[pd.DataFrame, int, int, int]:
-    """Normaliza a produção pelo P95 do centro/ano e limita a 100.
-
-    Regras (tasks.md, A02): centro com menos de `MIN_CENTER_SIZE` elegíveis e
-    docente sem centro usam o P95 da UFRN no ano; P95 = 0 usa o máximo; máximo = 0
-    retira o subindicador daquele grupo/ano (produção nula, nunca zero). Retorna
-    `siape`, `ano`, `producao`, `presente`, `motivo_prod` e, à parte, os contadores
-    de valores cortados no teto 100, de linhas com denominador zero e de linhas
-    normalizadas pela UFRN.
-    """
+    """Divide pelo P95 do centro/ano (UFRN se o centro é pequeno ou falta) e limita a 100.
+    P95 = 0 usa o máximo; máximo = 0 deixa a produção nula com motivo."""
     prod = prod.reset_index(drop=True)
     prod["id_centro"] = prod["siape"].map(siape_to_centro(docentes))
     center_size = docentes["id_centro"].value_counts()
@@ -117,12 +81,7 @@ def _normalize_by_centro(prod: pd.DataFrame, docentes: pd.DataFrame) -> tuple[pd
 
 
 def _count_projetos(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
-    """Conta projetos de pesquisa coordenados por (siape, ano), só em 2017–2018.
-
-    Um projeto conta no ano Y quando está ativo nele (`data_inicio` ≤ Y ≤
-    `data_fim`), e não apenas no ano de início. O identificador `id_coordenador`
-    é ligado a `siape` via ponte/fallback.
-    """
+    """Projetos coordenados por siape e ano; o projeto conta em todo ano em que está ativo."""
     proj, _bad = read_raw_tolerant("projetos_pesquisa/projetos-de-pesquisa.csv")
     proj = proj.copy()
     proj["siape"] = proj["id_coordenador"].map(id_to_siape)
@@ -147,12 +106,7 @@ def _count_projetos(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
 
 
 def _count_bolsistas(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
-    """Conta discentes de IC distintos por (siape, ano).
-
-    `id_orientador` vive no espaço `id_docente`; é ligado a `siape` via
-    ponte/fallback. Orientadores sem vínculo são relatados à parte (A05), não
-    geram linha para docentes elegíveis.
-    """
+    """Discentes de IC distintos por siape e ano; id_orientador é um id_docente e passa pela ponte."""
     bol = read_raw("bolsistas_ic/bolsistas-iniciacao-cientificia.csv")
     bol = bol[bol["ano"].isin([str(y) for y in PERIOD_YEARS])].copy()
     bol = bol[bol["categoria"].isin(BOLSISTAS_CATEGORIAS) & bol["status"].isin(BOLSISTAS_STATUS)]
@@ -170,12 +124,7 @@ def _count_bolsistas(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
 
 
 def perdas_vinculo(docentes: pd.DataFrame, id_to_siape: dict) -> dict:
-    """Perdas de vínculo de projetos e bolsistas (A03).
-
-    Conta identificadores únicos (`id_coordenador`, `id_orientador`) que não
-    ligam a nenhum `siape` elegível. Com a ponte ausente, o fallback de
-    docentes.csv deixa de fora orientadores que só existem no espaço `id_docente`.
-    """
+    """Quantos id_coordenador e id_orientador não ligam a nenhum siape elegível."""
     eligible = set(docentes["siape"].astype(str))
 
     proj, _ = read_raw_tolerant("projetos_pesquisa/projetos-de-pesquisa.csv")
@@ -199,7 +148,6 @@ def perdas_vinculo(docentes: pd.DataFrame, id_to_siape: dict) -> dict:
 
 
 def _motivo_pesquisa(producao_ausente, motivo_prod, projetos_ausente) -> list:
-    """Junta os motivos de ausência de Pesquisa em uma string (ou None)."""
     out = []
     for aus, mprod, paus in zip(producao_ausente, motivo_prod, projetos_ausente):
         reasons = []
@@ -214,7 +162,6 @@ def _motivo_pesquisa(producao_ausente, motivo_prod, projetos_ausente) -> list:
 
 
 def build_pesquisa_ano(docentes: pd.DataFrame, ponte: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Monta `pesquisa_ano` no formato do contrato (1 linha por siape × ano)."""
     id_to_siape, _origem = build_id_to_siape(ponte)
 
     grid = (
@@ -235,9 +182,8 @@ def build_pesquisa_ano(docentes: pd.DataFrame, ponte: pd.DataFrame | None = None
     proj = _count_projetos(docentes, id_to_siape)
     out = out.merge(proj, on=["siape", "ano"], how="left")
     out["projetos_pesquisa_ausente"] = out["ano"].isin([2019])
-    # 2019: projetos nulos para todos (fonte indisponível)
     out.loc[out["projetos_pesquisa_ausente"], "projetos_pesquisa"] = pd.NA
-    # 2017/2018: zero observado quando não há projeto
+    # Em 2017–2018 a falta de projeto é zero real, não nulo
     mask = ~out["projetos_pesquisa_ausente"]
     out.loc[mask, "projetos_pesquisa"] = out.loc[mask, "projetos_pesquisa"].fillna(0)
 

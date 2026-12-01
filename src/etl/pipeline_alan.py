@@ -1,13 +1,5 @@
-"""Pipeline da trilha do Alan: Pesquisa e Extensão (A01 → A05).
-
-Uso (na raiz do repositório):
-    .venv/bin/python -m src.etl.pipeline_alan        # Linux/macOS
-    .venv\\Scripts\\python -m src.etl.pipeline_alan  # Windows
-
-Roda o inventário (A01), gera `data/processed/pesquisa_ano.parquet` e
-`data/processed/extensao_ano.parquet` (A02–A04) com testes de cardinalidade
-(1 linha por siape × ano) e salva o relatório de qualidade (A05).
-"""
+"""Roda inventário, pesquisa_ano, extensao_ano e relatório de qualidade.
+Uso: python -m src.etl.pipeline_alan"""
 from __future__ import annotations
 
 import time
