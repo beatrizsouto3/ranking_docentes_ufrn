@@ -1,11 +1,4 @@
-"""Interface Streamlit — Ranking (A06).
-
-Tabela com filtros por centro e perfil, aviso "retrato 2017–2019", marcação de
-docentes incompletos e destaque de que o dado pode ser sintético (mock). Evita
-apresentar o score como competência do docente.
-
-Uso: `.venv\\Scripts\\streamlit run app.py`
-"""
+"""Tela do ranking. Uso: streamlit run app.py"""
 from __future__ import annotations
 
 import pandas as pd
@@ -27,7 +20,7 @@ scores = load("scores")
 if elegiveis is None or scores is None:
     st.info(
         "Ainda não há dados suficientes. Rode o pipeline de ETL "
-        "(`python -m src.etl.pipeline_alan`) e os mocks (`python -m src.contract.gerar_mocks`) "
+        "(`python -m src.etl.pipeline_alan`) e os mocks (`python -m src.contract.mock`) "
         "antes de abrir a interface."
     )
     st.stop()
@@ -60,7 +53,7 @@ usando_mock = any(v == "mock" for v in origem.values())
 if usando_mock:
     st.warning(
         "Alguns dados ainda são **sintéticos (mocks)** e serão trocados pelos reais "
-        "na etapa de fechamento (F01)."
+        "antes da apresentação final."
     )
 
 # --- Tabela ---
