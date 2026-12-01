@@ -107,11 +107,18 @@ O score médio fica em 57,69 nos três conjuntos, porque Destaque e Evolução s
 | Spearman da Consistência | 0,939 |
 | Média de P em 2019 | 21,5 com, 15,4 sem |
 
-Sem redistribuir, P cai em 2019 para todos, proporcionalmente à própria nota. Isso puxa a Evolução e a Consistência de quem pesquisa mais, e por isso a Consistência muda mais. Com redistribuição, a média de P em 2019 (21,5) fica perto da de 2017–2018 (24,4 e 23,9), o que sustenta a regra adotada.
+Sem redistribuir, P cai em 2019 para todos, proporcionalmente à própria nota. A queda de 6 pontos aparece como piora em 2019, e por isso a Consistência muda mais. Com redistribuição, a média de P cai de 24,4 (2017) para 21,5 (2019), por dois motivos:
+
+- Cerca de 1,7 ponto é composição. Projetos tinham média normalizada de 28,7, acima de produção (25,9) e bolsistas (17,8); calculado sem projetos, 2017 daria 22,7.
+- Cerca de 1,2 ponto é queda real de bolsistas (17,8 → 15,3).
+
+No agregado, a Evolução média dos docentes com e sem projeto em 2017–2018 muda menos de 1 ponto entre as duas regras. **No topo, a ordem muda.** Sem redistribuição, o 1º colocado cai para 14º e o 3º sobe para 1º. O 1º tinha 0 projetos em 2017–2018, um zero que deixa de pesar em P em 2019. Como os 10 primeiros estão dentro de 1,3 ponto de score (92,52 a 93,79), o top 10 deve ser apresentado como grupo, não como ordem exata.
 
 ## 7. Amostras conferidas na fonte
 
 `amostras_conferidas.csv` recalcula, direto dos brutos, produção normalizada, projetos, bolsistas e ações de extensão de 5 docentes em 3 anos (60 valores). Os docentes são o 1º do ranking, a mediana do ranking, um incompleto, quem mais orientou IC e quem mais coordenou extensão. **Não houve divergência.** O teste `tests/test_validation.py` repete a conferência. A amostra de Ensino (siape 1012850, 2017) está em `relatorio_bia_ensino.json`.
+
+`conferencia_score.csv` refaz, a partir de `notas_ano`, a média, a inclinação, a Consistência, o Destaque, a Evolução, o score e a posição dos 1.312 docentes do ranking. Não há divergência além do arredondamento das notas a 2 casas: até 0,01 nos valores diretos, 0,013 na Consistência e 0,45 nos percentis. A conferência também verifica duas regras: todos os docentes do ranking têm os 3 anos completos, e os 243 incompletos ficam sem score e posição, mas com motivo. O 1º colocado está calculado à mão em `metodologia_score.md` (seção 8).
 
 ## 8. Limitações para a apresentação
 

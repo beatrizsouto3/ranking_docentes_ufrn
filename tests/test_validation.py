@@ -38,3 +38,8 @@ def test_known_samples_match_raw_sources():
     checked = validation.known_samples(tables, ponte, samples)
     assert len(checked) == len(samples) * 3 * 4
     assert checked["confere"].all(), checked[~checked["confere"]].to_string()
+
+
+def test_scores_are_consistent_with_year_grades():
+    checks = validation.score_consistency(validation.load_contract())
+    assert (checks["fora_da_tolerancia"] == 0).all(), checks.to_string()

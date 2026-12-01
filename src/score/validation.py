@@ -5,6 +5,7 @@ Gera em `data/processed/curadoria/`:
   - `cobertura_ano_centro.csv`    — docentes com cada indicador, nota anual e ranking por ano × centro.
   - `motivos_incompleto.csv`      — motivos de quem ficou fora do ranking.
   - `amostras_conferidas.csv`     — indicadores de Pesquisa e Extensão recalculados direto dos brutos.
+  - `conferencia_score.csv`       — componentes, score e posição refeitos a partir de notas_ano.
   - `sintese_curadoria.csv`       — números de população, Ensino, Pesquisa, Extensão e score num só lugar.
 
 Uso: python -m src.score.validation
@@ -153,6 +154,64 @@ def known_samples(tables: dict[str, pd.DataFrame], ponte: pd.DataFrame | None, s
     return pd.DataFrame(rows)
 
 
+def _percentile_in_group(values: pd.Series, groups: pd.Series) -> pd.Series:
+    rank = values.groupby(groups).rank(method="average")
+    n = values.groupby(groups).transform("count")
+    return 100 * (rank - 1) / (n - 1)
+
+
+def score_consistency(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Refaz média, inclinação, consistência, Destaque, Evolução, score e posição a partir de notas_ano.
+
+    As notas do Parquet têm 2 casas, então as tolerâncias cobrem o arredondamento: 0,01 nos valores
+    diretos, 0,02 na consistência (C = 100 − 2σ dobra o erro de A) e 1 ponto nos percentis,
+    em que valores quase empatados podem trocar de posição.
+    """
+    scores = tables["scores"].astype({"siape": str})
+    grades = tables["notas_ano"].astype({"siape": str})
+    weights = pd.Series(load_config()["final_score"], dtype="float64") / 100
+    ranked = scores[~scores["incompleto"]].set_index("siape")
+    by_teacher = grades[grades["siape"].isin(ranked.index)].sort_values("ano").groupby("siape")
+
+    redone = pd.DataFrame({
+        "anos_completos": by_teacher["incompleto_ano"].apply(lambda s: int((~s).sum())),
+        "media_a": by_teacher["nota_a"].mean(),
+        "inclinacao_a": by_teacher.apply(lambda g: np.polyfit(g["ano"], g["nota_a"], 1)[0], include_groups=False),
+        "consistencia": by_teacher["nota_a"].apply(lambda a: float(np.clip(100 * (1 - a.std(ddof=0) / 50), 0, 100))),
+    }).reindex(ranked.index)
+    redone["destaque"] = _percentile_in_group(redone["media_a"], ranked["perfil"])
+    redone["evolucao"] = _percentile_in_group(redone["inclinacao_a"], ranked["perfil"])
+    score_from_parts = (weights["highlight"] * ranked["destaque"] + weights["evolution"] * ranked["evolucao"]
+                        + weights["consistency"] * ranked["consistencia"])
+    by_position = ranked.sort_values("posicao")["score"]
+    incomplete = scores[scores["incompleto"]]
+
+    def check(name, diff, tolerance):
+        diff = diff.abs()
+        return {"conferencia": name, "docentes": int(diff.size), "fora_da_tolerancia": int((diff > tolerance).sum()),
+                "maior_diferenca": round(float(diff.max()), 4), "tolerancia": tolerance}
+
+    rows = [
+        {"conferencia": "ranking só com os 3 anos completos", "docentes": len(ranked),
+         "fora_da_tolerancia": int((redone["anos_completos"] != len(PERIOD_YEARS)).sum()),
+         "maior_diferenca": np.nan, "tolerancia": np.nan},
+        check("media_a", redone["media_a"] - ranked["media_a"], 0.01),
+        check("inclinacao_a", redone["inclinacao_a"] - ranked["inclinacao_a"], 0.01),
+        check("consistencia", redone["consistencia"] - ranked["consistencia"], 0.02),
+        check("destaque (percentil no perfil)", redone["destaque"] - ranked["destaque"], 1.0),
+        check("evolucao (percentil no perfil)", redone["evolucao"] - ranked["evolucao"], 1.0),
+        check("score = 0,50 D + 0,30 V + 0,20 C", score_from_parts - ranked["score"], 0.01),
+        {"conferencia": "posição densa acompanha o score", "docentes": len(by_position),
+         "fora_da_tolerancia": int((by_position.diff().dropna() > 0).sum()), "maior_diferenca": np.nan,
+         "tolerancia": np.nan},
+        {"conferencia": "incompletos sem score e posição, com motivo", "docentes": len(incomplete),
+         "fora_da_tolerancia": int((incomplete["score"].notna() | incomplete["posicao"].notna()
+                                    | incomplete["motivo_incompleto"].isna()).sum()),
+         "maior_diferenca": np.nan, "tolerancia": np.nan},
+    ]
+    return pd.DataFrame(rows)
+
+
 def _read_json(name: str) -> dict | None:
     path = PROCESSED / name
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
@@ -242,6 +301,10 @@ def main() -> None:
     print(f"\namostras: {len(samples)} valores conferidos, {int((~samples['confere']).sum())} divergências")
     if not samples["confere"].all():
         print(samples[~samples["confere"]].to_string(index=False))
+
+    consistency = score_consistency(tables)
+    consistency.to_csv(OUTPUT_DIR / "conferencia_score.csv", index=False)
+    print("\n" + consistency.to_string(index=False))
 
     curation_summary(tables, losses, samples).to_csv(OUTPUT_DIR / "sintese_curadoria.csv", index=False)
     print("síntese escrita em", OUTPUT_DIR / "sintese_curadoria.csv")
