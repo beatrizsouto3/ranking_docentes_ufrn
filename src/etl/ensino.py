@@ -36,6 +36,10 @@ EVALUATION_DICTIONARY_URL = (
     "resource/781c88a6-80c9-4591-b626-3015501e33a5/download/"
     "dicionario-de-dados---avaliacoes-de-docentes.pdf"
 )
+EVALUATION_MANDATORY_URL = (
+    "https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?"
+    "idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d"
+)
 
 
 def classify_enrollments(enrollments: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -132,7 +136,7 @@ def yearly_rates(valid_classes: pd.DataFrame) -> pd.DataFrame:
 
 
 def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
-                      eligible_siapes: set[str]) -> tuple[pd.DataFrame, dict]:
+                      eligible_siapes: set[str], valid_classes: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df = evaluation[evaluation["ano"].isin(map(str, PERIOD_YEARS))].copy()
     source_posture = to_number(df["postura_profissional_media"])
     source_performance = to_number(df["atuacao_profissional_media"])
@@ -142,8 +146,12 @@ def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
     lost = int(df["siape"].isna().sum())
     outside = int((df["siape"].notna() & ~df["siape"].isin(eligible_siapes)).sum())
     df = df[df["siape"].isin(eligible_siapes)]
-    # Uma turma/docente/semestre deve ter só uma média; não usar qtd_discentes
-    # como peso nem como contagem de respondentes: o dicionário diz tamanho da turma.
+    before_class_filter = len(df)
+    keys = ["id_turma", "siape", "ano", "periodo"]
+    df = df.merge(valid_classes[keys].drop_duplicates(), on=keys, how="inner", validate="many_to_one")
+    excluded_class = before_class_filter - len(df)
+    # O preenchimento é obrigatório para matrícula posterior, então o tamanho
+    # da turma é usado como proxy de respostas, nunca como contagem observada.
     duplicate = int(df.duplicated(["id_docente", "id_turma", "ano", "periodo"]).sum())
     df = df.drop_duplicates(["id_docente", "id_turma", "ano", "periodo"])
     posture = to_number(df["postura_profissional_media"])
@@ -152,19 +160,34 @@ def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
     df["media_turma"] = (posture + performance) / 2
     invalid = ~df["media_turma"].between(0, 10)
     df.loc[invalid, "media_turma"] = pd.NA
+    df["peso_proxy"] = to_number(df["qtd_discentes"])
+    valid_weight = df["peso_proxy"].gt(0) & df["media_turma"].notna()
+    zero_weight = int((df["peso_proxy"] == 0).sum())
+    df["peso_proxy"] = df["peso_proxy"].where(valid_weight, 0)
+    df["soma_ponderada"] = df["media_turma"].fillna(0) * df["peso_proxy"]
     df["ano"] = df["ano"].astype(int)
     grouped = df.groupby(["siape", "ano"], as_index=False).agg(
-        avaliacao=("media_turma", "mean"), n_turmas_avaliadas=("media_turma", "count"))
+        n_respondentes=("peso_proxy", "sum"), soma_ponderada=("soma_ponderada", "sum"),
+        n_turmas_avaliadas=("peso_proxy", lambda s: int((s > 0).sum())))
+    grouped["avaliacao"] = (grouped["soma_ponderada"] / grouped["n_respondentes"].where(
+        grouped["n_respondentes"] >= 10)).astype(float)
+    grouped["n_respondentes"] = grouped["n_respondentes"].astype("Int64")
+    grouped = grouped[["siape", "ano", "avaliacao", "n_respondentes", "n_turmas_avaliadas"]]
     diag = {"linhas_periodo": int(evaluation["ano"].isin(map(str, PERIOD_YEARS)).sum()),
             "linhas_sem_ponte": lost, "linhas_docente_fora_populacao": outside,
+            "linhas_turma_fora_filtros_b02": excluded_class,
             "linhas_duplicadas": duplicate, "linhas_media_zero_suspeita": zero,
             "linhas_media_zero_suspeita_fonte": source_zero,
             "linhas_qtd_discentes_zero_fonte": class_size_zero,
+            "linhas_qtd_discentes_zero_elegiveis": zero_weight,
             "linhas_media_invalida": int(invalid.sum()),
-            "metodo": "média simples das médias de postura e atuação por turma; qtd_discentes não é respondentes",
+            "metodo": "média por turma ponderada por qtd_discentes; mínimo anual de 10 pelo proxy",
             "respondentes_disponiveis": False,
             "limiar_dez_respondentes_verificavel": False,
-            "dicionario_fonte": EVALUATION_DICTIONARY_URL}
+            "limiar_dez_proxy_aplicado": True,
+            "interpretacao_n_respondentes": "estimativa pela soma de qtd_discentes das turmas com média válida",
+            "dicionario_fonte": EVALUATION_DICTIONARY_URL,
+            "obrigatoriedade_fonte": EVALUATION_MANDATORY_URL}
     return grouped, diag
 
 
@@ -200,14 +223,17 @@ def assemble(eligible: pd.DataFrame, rates: pd.DataFrame, evaluation: pd.DataFra
     base = base.merge(projects, on=["siape", "ano"], how="left", validate="one_to_one")
     base["n_turmas_validas"] = base["n_turmas_validas"].fillna(0).astype(int)
     base["projetos_ensino"] = base["projetos_ensino"].fillna(0).astype(int)
-    base["n_respondentes"] = pd.Series(pd.NA, index=base.index, dtype="Int64")
+    base["n_respondentes"] = base["n_respondentes"].astype("Int64")
     reasons = []
     for row in base.itertuples():
         missing = []
         if row.n_turmas_validas < MIN_CLASSES:
             missing.append("menos de 2 turmas validas")
         if pd.isna(row.avaliacao):
-            missing.append("avaliacao ausente ou sem vinculo validado")
+            if pd.notna(row.n_respondentes) and row.n_respondentes < 10:
+                missing.append("menos de 10 discentes no proxy da avaliacao")
+            else:
+                missing.append("avaliacao ausente ou sem vinculo validado")
         reasons.append("; ".join(missing) if missing else None)
     base["motivo_ausencia_ensino"] = reasons
     result = base[CONTRACT].sort_values(["siape", "ano"]).reset_index(drop=True)
@@ -227,10 +253,15 @@ def _sample_check(result: pd.DataFrame, valid_classes: pd.DataFrame,
     assert int(classes["id_turma"].nunique()) == int(sample["n_turmas_validas"])
     assert abs(counts["aprovado"] / counts["denominador"] - sample["aprovacao"]) < 1e-12
     evaluation = raw_evaluation[(raw_evaluation["ano"] == str(year)) &
-                                (raw_evaluation["id_docente"].map(id_to_siape) == siape)]
-    avg = ((to_number(evaluation["postura_profissional_media"]) +
-            to_number(evaluation["atuacao_profissional_media"])) / 2).mean()
+                                (raw_evaluation["id_docente"].map(id_to_siape) == siape) &
+                                raw_evaluation["id_turma"].isin(set(classes["id_turma"]))]
+    means = (to_number(evaluation["postura_profissional_media"]) +
+             to_number(evaluation["atuacao_profissional_media"])) / 2
+    weights = to_number(evaluation["qtd_discentes"])
+    valid = means.between(0, 10) & weights.gt(0)
+    avg = float((means[valid] * weights[valid]).sum() / weights[valid].sum())
     assert abs(avg - sample["avaliacao"]) < 1e-12
+    assert int(weights[valid].sum()) == int(sample["n_respondentes"])
     projects = raw_projects.drop_duplicates(["titulo", "data_inicio", "data_fim", "siape"])
     projects = projects[projects["siape"] == siape]
     active = ((projects["data_inicio"].str[:4].astype(int) <= year) &
@@ -267,7 +298,7 @@ def run() -> tuple[pd.DataFrame, dict]:
     valid_classes, filters = filter_classes(classes, components, counts.drop(columns="semestre"))
     rates = yearly_rates(valid_classes)
     evaluation = read_raw("avaliacao/avaliacaodocencia.csv")
-    eval_year, eval_diag = yearly_evaluation(evaluation, id_to_siape, eligible_siapes)
+    eval_year, eval_diag = yearly_evaluation(evaluation, id_to_siape, eligible_siapes, valid_classes)
     projects = read_raw("projetos_ensino/projetoensino.csv")
     proj_year, proj_diag = yearly_projects(projects, eligible_siapes)
     result = assemble(eligible, rates, eval_year, proj_year)
@@ -277,6 +308,8 @@ def run() -> tuple[pd.DataFrame, dict]:
         docentes=("siape", "size"), avaliacao=("avaliacao", "count"),
         aprovacao=("aprovacao", "count"), projetos=("projetos_ensino", "count")).reset_index()
     quality = {"recorte": list(PERIOD_YEARS), "n_docentes": len(eligible),
+               "populacao_fonte": "data/processed/elegiveis.parquet" if
+                   (PROCESSED / "elegiveis.parquet").exists() else "ETL local provisório de D02",
                "linhas_ensino_ano": len(result), "fontes": source,
                "componentes_linhas_malformadas": malformed_components,
                "turmas_filtros": filters, "avaliacao": eval_diag, "projetos_ensino": proj_diag,
