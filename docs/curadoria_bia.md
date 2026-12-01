@@ -1,0 +1,14 @@
+# Curadoria da trilha da Bia — 01/12/2026
+
+Relatórios completos locais: `data/processed/inventario_bia_b01.json` e `data/processed/relatorio_bia_ensino.json`. Esta síntese registra o que foi conferido para B01–B06 e a premissa adotada para B05.
+
+| Etapa | Conferência |
+|---|---|
+| B01 | 3.303 `id_docente` na avaliação; 2.113 vínculos confirmados pelas duas fontes, 976 por turmas, 103 pelo cadastro de 2019 e 111 empates remanescentes. Entre 1.555 elegíveis, 1.554 têm algum vínculo; o SIAPE `350486` não tem. Nomes foram usados apenas para conferência: 1.844 comparáveis, sem divergência. |
+| B02 | 90.345 linhas de turma lidas; 28.080 turmas distintas e 47.305 pares turma–docente passam os filtros. O mínimo de cinco usa alunos com desfecho terminal válido, uma regra conservadora de tamanho. As duas junções são validadas como `many_to_one`. |
+| B03 | 4.133.991 linhas de matrícula representam 1.218.272 pares turma–discente; 2.915.719 linhas extras decorrem sobretudo das unidades avaliativas. Após prioridade de desfecho terminal sobre administrativo, 1.050.523 pares entram nos denominadores; 165.856 têm só estado administrativo e 1.893 têm desfechos terminais conflitantes, excluídos. Status desconhecido interrompe o ETL. |
+| B04 | Taxas de aprovação, trancamento e reprovação são calculadas por SIAPE e ano apenas com pelo menos duas turmas válidas. Todas ficam entre 0 e 1 e a soma das categorias não supera o denominador. |
+| B05 | Avaliação ligada pela ponte; 4.308 de 4.665 docente-anos têm média. Por decisão do grupo, `qtd_discentes` é usado como estimativa de respondentes sob a premissa de participação integral; a média ponderada e o limiar de 10 usam essa soma. Nenhuma linha com média zero foi encontrada. Os 5.589 registros de projetos têm 47 duplicatas; cada projeto é contado por ano ativo e SIAPE coordenador. |
+| B06 | `ensino_ano.parquet` tem 4.665 linhas, uma por SIAPE e ano, e a conferência de uma amostra foi refeita nos arquivos de origem. O relatório detalha cobertura por ano e centro, perdas de ponte, nulos, extremos e filtros. Este documento registra a entrega do resultado para o pipeline de score de Davi; a conferência individual dele é uma etapa posterior. |
+
+**Premissa da B05:** o [dicionário oficial](https://dados.ufrn.br/dataset/avaliacoes-de-docencia/resource/781c88a6-80c9-4591-b626-3015501e33a5) chama `qtd_discentes` de “Quantidade de discentes da turma”. Um [relatório da CPA/UFRN](https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d) afirma que a rematrícula depende da avaliação e descreve participação de todos os alunos. O grupo equipara, para este estudo, alunos da turma e respondentes. A fonte de 2017–2019 não tem contagem independente de respostas; `n_respondentes` é estimado, conforme o relatório de qualidade.

@@ -55,10 +55,13 @@ def test_avaliacao_usa_tamanho_da_turma_como_proxy_e_aplica_minimo_anual():
     by_siape = year.set_index("siape")
     assert abs(by_siape.loc["100", "avaliacao"] - 620 / 102) < 1e-12
     assert by_siape.loc["100", "n_respondentes"] == 102
+    assert by_siape.loc["100", "n_discentes_proxy"] == 102
     assert pd.isna(by_siape.loc["200", "avaliacao"])
     assert by_siape.loc["200", "n_respondentes"] == 9
+    assert by_siape.loc["200", "n_discentes_proxy"] == 9
     assert pd.isna(by_siape.loc["300", "avaliacao"])
     assert by_siape.loc["300", "n_respondentes"] == 0
+    assert by_siape.loc["300", "n_discentes_proxy"] == 0
     assert not diag["limiar_dez_respondentes_verificavel"]
     assert diag["limiar_dez_proxy_aplicado"]
     assert diag["linhas_turma_fora_filtros_b02"] == 1
@@ -69,7 +72,8 @@ def test_assemble_preserva_nulos_e_zero_observado():
     rates = pd.DataFrame({"siape": ["100"], "ano": [2017], "n_turmas_validas": [2],
                           "aprovacao": [.8], "trancamento": [.1], "reprovacao": [.1]})
     evaluation = pd.DataFrame({"siape": ["100"], "ano": [2017], "avaliacao": [9.0],
-                               "n_respondentes": [20], "n_turmas_avaliadas": [2]})
+                               "n_respondentes": [20], "n_discentes_proxy": [20],
+                               "n_turmas_avaliadas": [2]})
     projects = pd.DataFrame(columns=["siape", "ano", "projetos_ensino"])
     result = assemble(eligible, rates, evaluation, projects)
     assert len(result) == 3

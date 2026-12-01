@@ -284,6 +284,7 @@ def main():
     eligible = pd.read_parquet(ELIGIBLE_PATH) if ELIGIBLE_PATH.exists() else build_eligible()[0]
     outputs = build_mocks(eligible, load_config())
     MOCK_DIR.mkdir(parents=True, exist_ok=True)
+    eligible.to_parquet(MOCK_DIR / "elegiveis.parquet", index=False)
     for name, df in outputs.items():
         df.to_parquet(MOCK_DIR / f"{name}.parquet", index=False)
         print(f"{name}: {len(df)} linhas")

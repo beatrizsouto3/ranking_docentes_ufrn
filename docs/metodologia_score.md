@@ -95,6 +95,7 @@ Só para quem entra no ranking. Com três anos completos, os anos também são c
 
 ## 7. Limitações que afetam o score
 
+- O [dicionário de avaliação da UFRN](https://dados.ufrn.br/dataset/avaliacoes-de-docencia/resource/781c88a6-80c9-4591-b626-3015501e33a5) define `qtd_discentes` como quantidade de discentes da turma. Um [relatório da CPA/UFRN](https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d) afirma que a rematrícula depende da avaliação e descreve participação de todos os alunos. Por decisão do grupo, o ETL assume participação integral em 2017–2019: usa `qtd_discentes` para ponderar as médias, aplica o mínimo de 10 à soma e publica essa soma como `n_respondentes` estimado. O CSV não oferece contagem independente de respostas para testar a premissa.
 - Percentis e P95 são posições relativas no ano: uma Evolução alta não prova aumento absoluto de produção.
 - Projetos de pesquisa em 2019: com os dados reais de Pesquisa (medido em 01/12), a média de P cai de 24,4 (2017) para 21,5 (2019). Cerca de 1,7 ponto vem da redistribuição (projetos tinham média normalizada 28,7, acima de produção, 25,9, e bolsistas, 17,8; sem projetos, 2017 daria 22,7) e cerca de 1,2 de uma queda real de bolsistas (17,8 → 15,3). A parte estrutural puxa a inclinação para baixo em quem tem muita Pesquisa. Como V é percentil **dentro do perfil**, o efeito se dilui, mas precisa ser medido (T08: com e sem redistribuição).
 - A lotação usada para o grupo de comparação é a de 2026, não a de 2017–2019.
