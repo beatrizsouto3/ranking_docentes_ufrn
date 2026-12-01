@@ -22,7 +22,20 @@ STATUS_EXECUTADOS = {
     "RECONSIDERAÇÃO APROVADA",
 }
 
+# Todos os tipos de atividade contam; a contagem por tipo × situação vai para TIPOS_PATH
 MOTIVO_NOME_AMBIGUO = "nome ambiguo no cadastro (falha de vinculo)"
+TIPOS_PATH = PROCESSED / "extensao_tipos_situacoes.csv"
+
+
+def _relatorio_tipos(ext: pd.DataFrame) -> pd.DataFrame:
+    """Tipo de atividade × situação das ações contadas."""
+    report = (
+        ext.groupby(["tipo_atividade", "situacao"], dropna=False)
+        .agg(n_atividades=("id_atividade", "nunique"))
+        .reset_index()
+        .sort_values(["tipo_atividade", "n_atividades"], ascending=[True, False])
+    )
+    return report
 
 
 def _relatorio_ambigudos(extensao: pd.DataFrame, docentes: pd.DataFrame) -> pd.DataFrame:
@@ -50,6 +63,7 @@ def build_extensao_ano(docentes: pd.DataFrame) -> pd.DataFrame:
     ext = ext[ext["ano_projeto"].isin([str(y) for y in PERIOD_YEARS])].copy()
     ext = ext.drop_duplicates(subset="id_atividade")  # uma linha por local de realização
     ext = ext[ext["situacao"].isin(STATUS_EXECUTADOS)]
+    _relatorio_tipos(ext).to_csv(TIPOS_PATH, index=False, encoding="utf-8")
 
     ext["coordenador_norm"] = normalize_name(ext["coordenador"])
     ext["siape"] = ext["coordenador_norm"].map(nome_map)

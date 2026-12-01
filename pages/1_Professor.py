@@ -1,4 +1,4 @@
-"""Tela de detalhe do professor: score, perfil e indicadores por ano."""
+"""Tela de detalhe do professor: score, perfil, notas E/P/X e indicadores por ano."""
 from __future__ import annotations
 
 import pandas as pd
@@ -10,6 +10,7 @@ st.set_page_config(page_title="Detalhe do professor", page_icon="👤", layout="
 
 elegiveis = load("elegiveis")
 scores = load("scores")
+notas = load("notas_ano")
 ensino = load("ensino_ano")
 pesquisa = load("pesquisa_ano")
 extensao = load("extensao_ano")
@@ -45,26 +46,56 @@ if scores is not None:
     if prof.get("incompleto"):
         st.warning(f"**Incompleto:** {prof.get('motivo_incompleto', 'sem motivo informado')}")
 
-st.markdown("### Indicadores por ano")
-st.caption(
-    "As notas E (Ensino), P (Pesquisa) e X (Extensão), o perfil e o score final são "
-    "calculados a partir dos indicadores brutos abaixo."
-)
+# --- Notas anuais E/P/X ---
+st.markdown("### Notas por ano (E, P e X)")
+if notas is None:
+    st.info("`notas_ano` ainda não disponível (D05).")
+else:
+    sub = notas[notas["siape"] == siape_sel].copy()
+    if sub.empty:
+        st.info("Nenhuma nota por ano para este professor.")
+    else:
+        visao = sub.rename(columns={
+            "ano": "Ano",
+            "nota_e": "Ensino (E)",
+            "nota_p": "Pesquisa (P)",
+            "nota_x": "Extensão (X)",
+            "nota_a": "Nota anual (A)",
+            "peso_preenchido": "Peso preenchido",
+            "incompleto_ano": "Incompleto",
+        })
+        visao = visao.sort_values("Ano")
+        visao["Incompleto"] = visao["Incompleto"].map({True: "⚠️ sim", False: "—"}).fillna("—")
+        st.dataframe(
+            visao[["Ano", "Ensino (E)", "Pesquisa (P)", "Extensão (X)", "Nota anual (A)",
+                   "Peso preenchido", "Incompleto"]],
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Ensino (E)": st.column_config.NumberColumn(format="%.1f"),
+                "Pesquisa (P)": st.column_config.NumberColumn(format="%.1f"),
+                "Extensão (X)": st.column_config.NumberColumn(format="%.1f"),
+                "Nota anual (A)": st.column_config.NumberColumn(format="%.1f"),
+                "Peso preenchido": st.column_config.NumberColumn(format="%.0f"),
+            },
+        )
 
+# --- Indicadores brutos por ano ---
+st.markdown("### Indicadores brutos por ano")
+st.caption("Valores que alimentam as notas E/P/X, antes da normalização.")
 frames = []
 for nome, df_ano in (("Ensino", ensino), ("Pesquisa", pesquisa), ("Extensão", extensao)):
     if df_ano is None:
         continue
-    sub = df_ano[df_ano["siape"] == siape_sel].copy()
-    if sub.empty:
+    part = df_ano[df_ano["siape"] == siape_sel].copy()
+    if part.empty:
         continue
-    sub = sub.rename(columns={"ano": "Ano"})
-    sub["Dimensão"] = nome
-    frames.append(sub)
+    part = part.rename(columns={"ano": "Ano"})
+    part["Dimensão"] = nome
+    frames.append(part)
 
 if frames:
-    tabela = pd.concat(frames, ignore_index=True)
-    tabela = tabela.sort_values(["Ano", "Dimensão"])
+    tabela = pd.concat(frames, ignore_index=True).sort_values(["Ano", "Dimensão"])
     st.dataframe(
         tabela.drop(columns=["siape"], errors="ignore"),
         hide_index=True,
@@ -75,18 +106,25 @@ else:
 
 # --- Indicadores ausentes ---
 st.markdown("### Indicadores ausentes")
-if pesquisa is not None:
-    sub = pesquisa[pesquisa["siape"] == siape_sel]
-    motivos = sub["motivo_ausencia_pesquisa"].dropna().unique().tolist()
-else:
-    motivos = []
+motivos: list[str] = []
+for nome, df_ano, coluna in (
+    ("Pesquisa", pesquisa, "motivo_ausencia_pesquisa"),
+    ("Ensino", ensino, "motivo_ausencia_ensino"),
+    ("Extensão", extensao, "motivo_ausencia_extensao"),
+):
+    if df_ano is None or coluna not in df_ano.columns:
+        continue
+    sub = df_ano[df_ano["siape"] == siape_sel]
+    for m in sub[coluna].dropna().unique().tolist():
+        motivos.append(f"{nome}: {m}")
+
 if not motivos:
-    st.write("— nenhum indicador de Pesquisa ausente registrado —")
+    st.write("— nenhum indicador ausente registrado —")
 else:
     for m in motivos:
         st.write(f"- {m}")
 
 st.caption("Fontes: " + ", ".join(
     f"{n} ({source(n)})"
-    for n in ("elegiveis", "scores", "ensino_ano", "pesquisa_ano", "extensao_ano")
+    for n in ("elegiveis", "scores", "notas_ano", "ensino_ano", "pesquisa_ano", "extensao_ano")
 ))

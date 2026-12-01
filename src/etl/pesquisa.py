@@ -6,7 +6,7 @@ import pandas as pd
 
 from src.common.config import load_config
 from src.etl.docentes import PERIOD_YEARS, build_id_to_siape, siape_to_centro
-from src.common.raw_io import read_raw, read_raw_tolerant, to_number
+from src.common.raw_io import TEACHERS_2019_FILE, read_raw, read_raw_tolerant, to_number
 
 # Só a cópia de 2017–2018 tem coordenador confiável
 PROJETOS_ANOS_ATIVOS = (2017, 2018)
@@ -123,27 +123,46 @@ def _count_bolsistas(docentes: pd.DataFrame, id_to_siape: dict) -> pd.DataFrame:
     return cnt[["siape", "ano", "bolsistas_ic"]]
 
 
-def perdas_vinculo(docentes: pd.DataFrame, id_to_siape: dict) -> dict:
-    """Quantos id_coordenador e id_orientador não ligam a nenhum siape elegível."""
+def _link_breakdown(ids: pd.Series, id_to_siape: dict, eligible: set, tied_ids: set, id_to_siape_2019: dict) -> dict:
+    """Separa os ids não ligados em fora da população (siape conhecido, não elegível), empate na ponte e sem vínculo."""
+    ids = pd.Series(ids.dropna().unique()).astype(str)
+    siape = ids.map(id_to_siape)
+    siape_any = siape.fillna(ids.map(id_to_siape_2019))
+    linked = siape.isin(eligible)
+    tied = ~linked & ids.isin(tied_ids)
+    outside = ~linked & ~tied & siape_any.notna() & ~siape_any.isin(eligible)
+    total = len(ids)
+    return {
+        "total_ids": total,
+        "ligados": int(linked.sum()),
+        "perdidos": total - int(linked.sum()),
+        "fora_da_populacao": int(outside.sum()),
+        "empate_na_ponte": int(tied.sum()),
+        "sem_vinculo": int((~linked & ~tied & ~outside).sum()),
+    }
+
+
+def perdas_vinculo(docentes: pd.DataFrame, id_to_siape: dict, ponte: pd.DataFrame | None = None) -> dict:
+    """Ids de coordenador (projetos ativos em 2017–2018) e de orientador (IC do período) que não ligam a um elegível."""
     eligible = set(docentes["siape"].astype(str))
+    tied_ids = set()
+    if ponte is not None and "status_vinculo" in ponte:
+        tied_ids = set(ponte.loc[ponte["status_vinculo"] == "empate", "id_docente"].astype(str))
+    raw_2019 = read_raw(TEACHERS_2019_FILE, usecols=["id_servidor", "siape"])
+    id_to_siape_2019 = dict(zip(raw_2019["id_servidor"].astype(str), raw_2019["siape"].astype(str)))
 
     proj, _ = read_raw_tolerant("projetos_pesquisa/projetos-de-pesquisa.csv")
-    proj_ids = pd.Series(proj["id_coordenador"].dropna().unique())
-    proj_lig = int(proj_ids.map(id_to_siape).isin(eligible).sum())
-    proj_total = len(proj_ids)
+    start = pd.to_numeric(proj["data_inicio"].str[:4], errors="coerce")
+    end = pd.to_numeric(proj["data_fim"].str[:4], errors="coerce")
+    active = proj[(start <= max(PROJETOS_ANOS_ATIVOS)) & (end >= min(PROJETOS_ANOS_ATIVOS))]
 
     bol = read_raw("bolsistas_ic/bolsistas-iniciacao-cientificia.csv")
     bol = bol[bol["ano"].isin([str(y) for y in PERIOD_YEARS])]
     bol = bol[bol["categoria"].isin(BOLSISTAS_CATEGORIAS) & bol["status"].isin(BOLSISTAS_STATUS)]
-    bol_ids = pd.Series(bol["id_orientador"].dropna().unique())
-    bol_lig = int(bol_ids.map(id_to_siape).isin(eligible).sum())
-    bol_total = len(bol_ids)
 
     return {
-        "projetos": {"total_ids": proj_total, "ligados": proj_lig,
-                     "perdidos": proj_total - proj_lig},
-        "bolsistas": {"total_ids": bol_total, "ligados": bol_lig,
-                      "perdidos": bol_total - bol_lig},
+        "projetos": _link_breakdown(active["id_coordenador"], id_to_siape, eligible, tied_ids, id_to_siape_2019),
+        "bolsistas": _link_breakdown(bol["id_orientador"], id_to_siape, eligible, tied_ids, id_to_siape_2019),
     }
 
 

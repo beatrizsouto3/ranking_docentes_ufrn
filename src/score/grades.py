@@ -71,26 +71,36 @@ def structural_absences(indicators, names):
     return indicators[names].isna().groupby(indicators["ano"]).transform("all")
 
 
-def year_grades(indicators, config):
+def year_grades(indicators, config, redistribute_structural=True):
     """Normaliza os indicadores e calcula as notas anuais de cada docente."""
     names = [name for weights in config["dimensions"].values() for name in weights]
     grades = dimension_grades(normalize_indicators(indicators, config), structural_absences(indicators, names),
-                              config)
+                              config, redistribute_structural=redistribute_structural)
     return pd.concat([indicators[["siape", "ano"]], grades], axis=1)
 
 
-def dimension_grades(normalized, structural, config):
-    """Notas por dimensão (pesos globais redistribuídos entre os presentes), nota anual A e incompletude."""
+def dimension_grades(normalized, structural, config, redistribute_structural=True):
+    """Notas por dimensão (pesos globais redistribuídos entre os presentes), nota anual A e incompletude.
+
+    `redistribute_structural=False` desliga a redistribuição da ausência estrutural (hoje, só
+    projetos de pesquisa em 2019): o peso dela continua no denominador e o indicador entra como 0,
+    em vez de ser repassado aos presentes (21%/14%). Serve à análise de sensibilidade;
+    ausência individual continua redistribuída nos dois modos.
+    """
     grades = pd.DataFrame(index=normalized.index)
     filled_weight = pd.Series(0.0, index=normalized.index)
     for dimension, weights in config["dimensions"].items():
         weight = pd.Series(weights, dtype="float64")
         values = normalized[list(weights)]
-        weight_present = values.notna().mul(weight).sum(axis=1)
-        grade = values.fillna(0).mul(weight).sum(axis=1) / weight_present.where(weight_present > 0)
+        present = values.notna()
+        structural_mask = structural[list(weights)]
+        denominator = present.mul(weight).sum(axis=1)
+        if not redistribute_structural:
+            denominator = denominator + (structural_mask & ~present).mul(weight).sum(axis=1)
+        grade = values.fillna(0).mul(weight).sum(axis=1) / denominator.where(denominator > 0)
         grades[DIMENSION_COLUMNS[dimension]] = grade
         # Ausência estrutural tem o peso redistribuído por regra, então não conta como falta
-        filled_weight += (values.notna() | structural[list(weights)]).mul(weight).sum(axis=1)
+        filled_weight += (present | structural_mask).mul(weight).sum(axis=1)
 
     totals = pd.Series({DIMENSION_COLUMNS[d]: total / 100 for d, total in dimension_totals(config).items()})
     dims = grades[list(totals.index)]
