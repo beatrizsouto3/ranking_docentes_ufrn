@@ -6,7 +6,7 @@ Aplicação acadêmica para explorar a atuação de docentes da Universidade Fed
 
 ## 🔗 Acesse o projeto
 
-- **Aplicação no Render:** `[ranking-docentes-ufrn-ztym.onrender.com]`
+- **Aplicação no Render:** [Ranking de Docentes](https://ranking-docentes-ufrn-ztym.onrender.com/)
 - **Slides da apresentação:** [docs/slides_apresentacao.pdf](docs/slides_apresentacao.pdf)
 
 ## 🎬 Vídeo do projeto
@@ -15,8 +15,4 @@ Vídeo de demonstração da aplicação no YouTube: `[https://youtu.be/zgtlbdMWM
 
 ## 👤 Desenvolvedores
 
-Projeto desenvolvido por discentes do curso de Tecnologia em Análise e Desenvolvimento de Sistemas da UFRN:
-
-- [**Beatriz Souto**](https://github.com/beatrizsouto3)
-- [**Alan Deyvison**](https://github.com/AlanDeyvison)
-- [**Davi Santos**](https://github.com/dvsantoss)
+Este projeto foi desenvolvido pelos discentes: [**Beatriz Souto**](https://github.com/beatrizsouto3), [**Davi Santos**](https://github.com/dvsantoss) e [**Alan Deyvison**](https://github.com/AlanDeyvison) com propósito de entregar um projeto acadêmico de acordo com o que foi pedido.
