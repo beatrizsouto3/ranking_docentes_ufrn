@@ -1,7 +1,7 @@
 """Gera a lista de docentes elegíveis (data/processed/elegiveis.parquet).
 
-Elegível = professor do magistério superior, admitido antes de 01/01/2017 e com ao menos
-uma turma de graduação em 2017–2019. A chave é o `siape`; a lotação (a do cadastro usado)
+Elegível = professor efetivo (magistério superior ou EBTT), admitido antes de 01/01/2017 e com
+ao menos uma turma de graduação em 2017–2019. A chave é o `siape`; a lotação (a do cadastro usado)
 é mapeada para o centro.
 """
 import pandas as pd
@@ -11,7 +11,12 @@ from src.common.raw_io import ROOT, SEMESTERS, TEACHERS_FILE, read_classes, read
 OUTPUT = ROOT / "data" / "processed" / "elegiveis.parquet"
 
 PERIOD_START = pd.Timestamp("2017-01-01")
-CATEGORY = "PROFESSOR DO MAGISTERIO SUPERIOR"
+# Efetivos; EBTT entra porque também dá aula na graduação (EAJ, Escola de Música, Escola de Saúde, IMD)
+CATEGORIES = {
+    "PROFESSOR DO MAGISTERIO SUPERIOR",
+    "PROFESSOR TIT-LIVRE MAGIST SUPERIOR",
+    "PROFESSOR DE ENSINO BASICO TECNICO E TECNOLOGICO",
+}
 CENTER_TYPES = ["CENTRO", "UNIDADE ACADEMICA ESPECIALIZADA"]
 UNDERGRAD_LEVEL = "GRADUAÇÃO"
 CONTRACT_COLUMNS = ["siape", "nome", "id_centro", "centro", "admissao", "flag_tempo_de_casa"]
@@ -80,7 +85,8 @@ def select_eligible(teachers, class_counts):
     """Aplica os filtros em sequência e devolve (elegíveis, funil com quantos ficam e saem em cada etapa)."""
     teachers = teachers.assign(turmas_grad=teachers["siape"].map(class_counts).fillna(0).astype(int))
     steps = [
-        ("magisterio_superior", "Professor do magistério superior", teachers["categoria"] == CATEGORY),
+        ("docente_efetivo", "Professor efetivo (magistério superior ou EBTT)",
+         teachers["categoria"].isin(CATEGORIES)),
         ("admitido_antes_2017", "Admitido antes de 01/01/2017", teachers["admissao"] < PERIOD_START),
         ("turma_graduacao", "Ao menos uma turma de graduação em 2017–2019", teachers["turmas_grad"] > 0),
     ]
