@@ -1,93 +1,74 @@
-"""Tela do ranking. Uso: streamlit run app.py"""
+"""Telas do ranking (Ranking, Professor e Metodologia). Uso: streamlit run app.py"""
 from __future__ import annotations
 
-import pandas as pd
+from pathlib import Path
+
 import streamlit as st
 
+from src.common.config import load_config
+from src.interface import render
+from src.interface import view_model as vm
+from src.interface.controller import SCREENS, apply_event, build_html
 from src.interface.interface_data import CONTRACT_TABLES, load, source
 
-st.set_page_config(page_title="Ranking de docentes da UFRN", page_icon="🎓", layout="wide")
+STATIC = Path(__file__).parent / "src" / "interface" / "static"
 
-st.title("Ranking de docentes da UFRN")
-st.caption(
-    "**Retrato 2017–2019.** O ranking mede a atuação registrada nos sistemas "
-    "da UFRN nesse período — não a competência do professor."
-)
+st.set_page_config(page_title="Ranking de docentes da UFRN", page_icon="🎓", layout="wide",
+                   initial_sidebar_state="collapsed")
 
-elegiveis = load("elegiveis")
-scores = load("scores")
 
-if elegiveis is None or scores is None:
-    st.info(
-        "Ainda não há dados suficientes. Rode o pipeline de ETL "
-        "(`python -m src.etl.pipeline_alan`) e os mocks (`python -m src.contract.mock`) "
-        "antes de abrir a interface."
-    )
-    st.stop()
+@st.cache_resource
+def view_component(css: str, js: str):
+    # O HTML vem do Python a cada execução; o JS só desenha e devolve os cliques
+    return st.components.v2.component("ranking_ui", css=css, js=js, isolate_styles=False)
 
-df = elegiveis.merge(scores, on="siape", how="inner")
 
-# --- Filtros ---
-col_centro, col_perfil, col_meta = st.columns([2, 2, 1])
-with col_centro:
-    centros = ["Todos"] + sorted(df["centro"].dropna().astype(str).unique().tolist())
-    centro_sel = st.selectbox("Centro", centros)
-with col_perfil:
-    perfis = ["Todos"] + sorted(df["perfil"].dropna().astype(str).unique().tolist())
-    perfil_sel = st.selectbox("Perfil", perfis)
+@st.cache_data(ttl=60, show_spinner=False)
+def load_dataset() -> vm.Dataset | None:
+    tables = {name: load(name) for name in CONTRACT_TABLES}
+    return vm.build_dataset(tables, {name: source(name) for name in CONTRACT_TABLES})
 
-filtrado = df.copy()
-if centro_sel != "Todos":
-    filtrado = filtrado[filtrado["centro"] == centro_sel]
-if perfil_sel != "Todos":
-    filtrado = filtrado[filtrado["perfil"] == perfil_sel]
 
-filtrado = filtrado.sort_values("score", ascending=False, na_position="last")
+def initial_state() -> render.UiState:
+    state = render.UiState()
+    params = st.query_params
+    if params.get("tela") in SCREENS:
+        state.screen = params["tela"]
+    state.selected = params.get("docente")
+    return state
 
-with col_meta:
-    st.metric("Docentes listados", len(filtrado))
 
-# --- Origem dos dados ---
-origem = {nome: source(arquivo) for arquivo, nome in CONTRACT_TABLES.items()}
-usando_mock = any(v == "mock" for v in origem.values())
-if usando_mock:
-    st.warning(
-        "Alguns dados ainda são **sintéticos (mocks)** e serão trocados pelos reais "
-        "antes da apresentação final."
-    )
+def main() -> None:
+    config = load_config()
+    view = view_component((STATIC / "ui.css").read_text(encoding="utf-8"), (STATIC / "ui.js").read_text(encoding="utf-8"))
+    if "ui" not in st.session_state:
+        st.session_state.ui = initial_state()
+    state: render.UiState = st.session_state.ui
 
-# --- Tabela ---
-visao = filtrado.rename(columns={
-    "nome": "Docente",
-    "centro": "Centro",
-    "perfil": "Perfil",
-    "score": "Score",
-    "destaque": "Destaque",
-    "evolucao": "Evolução",
-    "consistencia": "Consistência",
-})
-visao["Incompleto"] = visao["incompleto"].map({True: "⚠️ sim", False: "—"}).fillna("—")
+    # Esqueleto só na primeira carga da sessão, enquanto as tabelas são lidas
+    loading = None
+    if "loaded" not in st.session_state:
+        loading = st.empty()
+        with loading:
+            view(key="loading", data={"html": render.page(state, render.loading_screen(), {}),
+                                      "theme": state.theme, "page": "loading"})
+    dataset = load_dataset()
+    if loading is not None:
+        loading.empty()
+        st.session_state.loaded = True
 
-colunas = ["Docente", "Centro", "Perfil", "Score", "Destaque", "Evolução",
-           "Consistência", "Incompleto"]
-st.dataframe(
-    visao[colunas],
-    hide_index=True,
-    width="stretch",
-    column_config={"Score": st.column_config.NumberColumn(format="%.1f")},
-)
+    html = build_html(state, dataset, config)
+    result = view(key="view", data={"html": html, "theme": state.theme, "page": f"{state.screen}:{state.selected}"},
+                  on_event_change=lambda: None)
 
-# --- Detalhe do incompleto ---
-incompletos = filtrado[filtrado["incompleto"].fillna(False)]
-if len(incompletos):
-    with st.expander(f"Docentes incompletos ({len(incompletos)})"):
-        st.dataframe(
-            incompletos[["nome", "centro", "motivo_incompleto"]].rename(
-                columns={"nome": "Docente", "centro": "Centro",
-                         "motivo_incompleto": "Motivo"}
-            ),
-            hide_index=True,
-            width="stretch",
-        )
+    # O nonce evita aplicar o mesmo clique de novo se o gatilho sobreviver ao st.rerun
+    event = result.event
+    if event and event.get("nonce") != st.session_state.get("last_nonce"):
+        st.session_state.last_nonce = event.get("nonce")
+        apply_event(state, event, dataset)
+        st.query_params.update({"tela": state.screen, **({"docente": state.selected} if state.selected else {})})
+        st.rerun()
 
-st.caption("Origem dos dados: " + ", ".join(f"{n} ({v})" for n, v in origem.items()))
+
+# Página única: o header do design faz a navegação, e a pasta pages/ deixa de ser lida
+st.navigation([st.Page(main, title="Ranking de docentes da UFRN", default=True)], position="hidden").run()
