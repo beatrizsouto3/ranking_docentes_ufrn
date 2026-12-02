@@ -1,0 +1,109 @@
+{
+  "n_docentes": 1555,
+  "anos": [
+    2017,
+    2018,
+    2019
+  ],
+  "origem_id_docente": "ponte_docente_siape",
+  "pesquisa_linhas": 4665,
+  "extensao_linhas": 4665,
+  "pesquisa_producao_ausente": 18,
+  "pesquisa_projetos_ausente": 1555,
+  "pesquisa_com_motivo": 1567,
+  "extensao_nome_ambiguo": 6,
+  "cobertura": {
+    "producao": {
+      "total": 4665,
+      "nao_nulo": 4647,
+      "acima_de_zero": 3300
+    },
+    "projetos_pesquisa": {
+      "total": 4665,
+      "nao_nulo": 3110,
+      "acima_de_zero": 1632
+    },
+    "bolsistas_ic": {
+      "total": 4665,
+      "nao_nulo": 4665,
+      "acima_de_zero": 1331
+    },
+    "acoes_extensao": {
+      "total": 4665,
+      "nao_nulo": 4659,
+      "acima_de_zero": 1994
+    }
+  },
+  "outliers": {
+    "producao": {
+      "n": 4647,
+      "min": 0.0,
+      "p95": 100.0,
+      "p99": 100.0,
+      "max": 100.0
+    },
+    "projetos_pesquisa": {
+      "n": 3110,
+      "min": 0.0,
+      "p95": 4.0,
+      "p99": 6.0,
+      "max": 12.0
+    },
+    "bolsistas_ic": {
+      "n": 4665,
+      "min": 0.0,
+      "p95": 5.0,
+      "p99": 10.0,
+      "max": 23.0
+    },
+    "acoes_extensao": {
+      "n": 4659,
+      "min": 0.0,
+      "p95": 4.0,
+      "p99": 8.0,
+      "max": 35.0
+    }
+  },
+  "origem_arquivos": {
+    "indicadores_pesquisa/indicadores-pesquisa-2017.csv": "portal",
+    "indicadores_pesquisa/indicadores-pesquisa-2018.csv": "portal",
+    "indicadores_pesquisa/indicadores-pesquisa-2019.csv": "portal",
+    "projetos_pesquisa/projetos-de-pesquisa.csv": "wayback",
+    "bolsistas_ic/bolsistas-iniciacao-cientificia.csv": "portal",
+    "extensao/atividades-extensao.csv": "portal"
+  },
+  "linhas_descartadas": {
+    "projetos_pesquisa/projetos-de-pesquisa.csv": 3
+  },
+  "duplicatas": {
+    "indicadores_pesquisa/indicadores-pesquisa-2017.csv": {
+      "siape_duplicados": 0
+    },
+    "indicadores_pesquisa/indicadores-pesquisa-2018.csv": {
+      "siape_duplicados": 0
+    },
+    "indicadores_pesquisa/indicadores-pesquisa-2019.csv": {
+      "siape_duplicados": 0
+    },
+    "extensao/atividades-extensao.csv": {
+      "id_atividade_duplicados": 9754
+    }
+  },
+  "producao_valores_extremos": {
+    "cortados_no_teto_100": 247,
+    "centro_ano_com_denominador_zero": 0,
+    "normalizados_pelo_p95_ufrn": 192
+  },
+  "perdas_vinculo": {
+    "projetos": {
+      "total_ids": 2125,
+      "ligados": 1129,
+      "perdidos": 996
+    },
+    "bolsistas": {
+      "total_ids": 1226,
+      "ligados": 845,
+      "perdidos": 381
+    }
+  }
+}

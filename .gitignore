@@ -4,7 +4,7 @@ data/raw/**
 !data/raw/registro_coleta.csv
 !data/raw/wayback_disponiveis.csv
 !data/raw/portal_disponivel.csv
-# Versionar somente os Parquets do contrato; relatórios, mocks e demais derivados ficam locais.
+# Versionar os Parquets do contrato e os diagnósticos usados na validação; listas nominais ficam locais.
 data/processed/*
 !data/processed/elegiveis.parquet
 !data/processed/ponte_docente_siape.parquet
@@ -14,6 +14,23 @@ data/processed/*
 !data/processed/notas_ano.parquet
 !data/processed/perfis.parquet
 !data/processed/scores.parquet
+!data/processed/relatorio_alan.json
+!data/processed/extensao_tipos_situacoes.csv
+!data/processed/curadoria/
+data/processed/curadoria/*
+!data/processed/curadoria/amostras_conferidas.csv
+!data/processed/curadoria/cobertura_ano_centro.csv
+!data/processed/curadoria/conferencia_score.csv
+!data/processed/curadoria/correlacao_indicadores.csv
+!data/processed/curadoria/funil_elegiveis.csv
+!data/processed/curadoria/kmeans_escolha_k.csv
+!data/processed/curadoria/motivos_incompleto.csv
+!data/processed/curadoria/perdas_vinculo_pesquisa.csv
+!data/processed/curadoria/sensibilidade_pesos.csv
+!data/processed/curadoria/sensibilidade_redistribuicao.csv
+!data/processed/curadoria/sintese_curadoria.csv
+!data/processed/curadoria/vies_por_centro.csv
+!data/processed/curadoria/vies_sobrevivencia.csv
 data/output/
 /infos/
 

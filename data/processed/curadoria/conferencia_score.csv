@@ -1,0 +1,10 @@
+conferencia,docentes,fora_da_tolerancia,maior_diferenca,tolerancia
+ranking só com os 3 anos completos,1368,0,,
+media_a,1368,0,0.0067,0.01
+inclinacao_a,1368,0,0.005,0.01
+consistencia,1368,0,0.0124,0.02
+destaque (percentil no perfil),1368,0,0.4343,1.0
+evolucao (percentil no perfil),1368,0,0.4254,1.0
+"score = 0,50 D + 0,30 V + 0,20 C",1368,0,0.008,0.01
+posição densa acompanha o score,1368,0,,
+"incompletos sem score e posição, com motivo",274,0,,

@@ -1,0 +1,79 @@
+etapa,metrica,valor,fonte
+população,funil: Docentes no cadastro,2865.0,funil_elegiveis.csv
+população,funil: Professor efetivo (magistério superior ou EBTT),2420.0,funil_elegiveis.csv
+população,funil: Admitido antes de 01/01/2017,1741.0,funil_elegiveis.csv
+população,funil: Ao menos uma turma de graduação em 2017–2019,1642.0,funil_elegiveis.csv
+população,elegiveis_cadastro_2019,2028.0,vies_sobrevivencia.csv
+população,elegiveis_cadastro_atual,1642.0,vies_sobrevivencia.csv
+população,sairam_da_ufrn,393.0,vies_sobrevivencia.csv
+população,pct_sairam,19.4,vies_sobrevivencia.csv
+população,elegiveis_nos_dois,1635.0,vies_sobrevivencia.csv
+população,so_em_2019_ainda_na_ufrn,0.0,vies_sobrevivencia.csv
+população,so_no_atual,7.0,vies_sobrevivencia.csv
+população,sairam_com_producao_na_base,0.0,vies_sobrevivencia.csv
+ensino,turmas_lidas,90345.0,relatorio_bia_ensino.json
+ensino,pares_turma_docente_duplicados_corrigidos,1092.0,relatorio_bia_ensino.json
+ensino,pares_turma_docente_descartados_por_filtros,41948.0,relatorio_bia_ensino.json
+ensino,matriculas.linhas_lidas,4133991.0,relatorio_bia_ensino.json
+ensino,matriculas.linhas_sem_chave,0.0,relatorio_bia_ensino.json
+ensino,matriculas.linhas_repetidas_por_unidade,2915719.0,relatorio_bia_ensino.json
+ensino,matriculas.pares_status_administrativo,165856.0,relatorio_bia_ensino.json
+ensino,matriculas.pares_resultados_conflitantes,1893.0,relatorio_bia_ensino.json
+ensino,avaliacoes_lidas_periodo,51436.0,relatorio_bia_ensino.json
+ensino,avaliacoes_sem_ponte,646.0,relatorio_bia_ensino.json
+ensino,avaliacoes_fora_populacao,19510.0,relatorio_bia_ensino.json
+ensino,avaliacoes_fora_turmas_validas,3974.0,relatorio_bia_ensino.json
+ensino,projetos_lidos,5589.0,relatorio_bia_ensino.json
+ensino,projetos_duplicados_corrigidos,47.0,relatorio_bia_ensino.json
+ensino,projetos_datas_invalidas_descartados,0.0,relatorio_bia_ensino.json
+ensino,componentes_malformados_descartados,0.0,relatorio_bia_ensino.json
+ensino,turmas válidas (≥ 5 alunos),28080.0,relatorio_bia_ensino.json
+pesquisa/extensão,pesquisa_producao_ausente,18.0,relatorio_alan.json
+pesquisa/extensão,pesquisa_projetos_ausente,1555.0,relatorio_alan.json
+pesquisa/extensão,extensao_nome_ambiguo,6.0,relatorio_alan.json
+pesquisa,producao.cortados_no_teto_100,247.0,relatorio_alan.json
+pesquisa,producao.centro_ano_com_denominador_zero,0.0,relatorio_alan.json
+pesquisa,producao.normalizados_pelo_p95_ufrn,192.0,relatorio_alan.json
+pesquisa,vinculo_projetos.total_ids,1246.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_projetos.ligados,919.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_projetos.fora_da_populacao,285.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_projetos.empate_na_ponte,7.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_projetos.sem_vinculo,35.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_bolsistas.total_ids,1226.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_bolsistas.ligados,883.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_bolsistas.fora_da_populacao,320.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_bolsistas.empate_na_ponte,1.0,perdas_vinculo_pesquisa.csv
+pesquisa,vinculo_bolsistas.sem_vinculo,22.0,perdas_vinculo_pesquisa.csv
+contrato,ensino_ano: linhas,4926.0,ensino_ano.parquet
+contrato,"ensino_ano: (siape, ano) duplicados",0.0,ensino_ano.parquet
+contrato,ensino_ano.avaliacao: nulos,400.0,ensino_ano.parquet
+contrato,ensino_ano.avaliacao: zeros,0.0,ensino_ano.parquet
+contrato,ensino_ano.aprovacao: nulos,593.0,ensino_ano.parquet
+contrato,ensino_ano.aprovacao: zeros,0.0,ensino_ano.parquet
+contrato,ensino_ano.trancamento: nulos,593.0,ensino_ano.parquet
+contrato,ensino_ano.trancamento: zeros,478.0,ensino_ano.parquet
+contrato,ensino_ano.reprovacao: nulos,593.0,ensino_ano.parquet
+contrato,ensino_ano.reprovacao: zeros,486.0,ensino_ano.parquet
+contrato,ensino_ano.projetos_ensino: nulos,0.0,ensino_ano.parquet
+contrato,ensino_ano.projetos_ensino: zeros,4152.0,ensino_ano.parquet
+contrato,pesquisa_ano: linhas,4926.0,pesquisa_ano.parquet
+contrato,"pesquisa_ano: (siape, ano) duplicados",0.0,pesquisa_ano.parquet
+contrato,pesquisa_ano.producao: nulos,21.0,pesquisa_ano.parquet
+contrato,pesquisa_ano.producao: zeros,1468.0,pesquisa_ano.parquet
+contrato,pesquisa_ano.projetos_pesquisa: nulos,1642.0,pesquisa_ano.parquet
+contrato,pesquisa_ano.projetos_pesquisa: zeros,1591.0,pesquisa_ano.parquet
+contrato,pesquisa_ano.bolsistas_ic: nulos,0.0,pesquisa_ano.parquet
+contrato,pesquisa_ano.bolsistas_ic: zeros,3542.0,pesquisa_ano.parquet
+contrato,extensao_ano: linhas,4926.0,extensao_ano.parquet
+contrato,"extensao_ano: (siape, ano) duplicados",0.0,extensao_ano.parquet
+contrato,extensao_ano.acoes_extensao: nulos,6.0,extensao_ano.parquet
+contrato,extensao_ano.acoes_extensao: zeros,2770.0,extensao_ano.parquet
+score,k,3.0,perfis.parquet
+score,silhouette,0.4426,perfis.parquet
+score,perfil P1 (Ensino): docentes no treino,466.0,perfis.parquet
+score,perfil P2 (Pesquisa): docentes no treino,433.0,perfis.parquet
+score,perfil P3 (Extensão): docentes no treino,469.0,perfis.parquet
+score,no ranking,1368.0,scores.parquet
+score,incompletos,274.0,scores.parquet
+validação,amostras: valores conferidos,60.0,amostras_conferidas.csv
+validação,amostras: divergências,0.0,amostras_conferidas.csv
