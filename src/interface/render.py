@@ -51,6 +51,11 @@ LIMITS = [
      "O cruzamento entre bases depende de uma tabela de correspondência; falhas aqui removem docentes ou dados."),
     ("Extensão ligada por nome.",
      "As ações de extensão são associadas ao docente pelo nome único, o que pode gerar perdas em homônimos."),
+    ("Afastamentos ainda não são considerados.",
+     "Josenalde Barbosa de Oliveira teve dois afastamentos por cooperação científica registrados pela UFRN em 2017 "
+     "(01/02–02/07 e 06/07–19/12). Sem turmas válidas de graduação naquele ano, ficou com peso preenchido "
+     "de 55%, abaixo do mínimo de 75%, e não recebe score. O sistema ainda não distingue esse afastamento "
+     "de outras causas de dados incompletos."),
 ]
 
 # Geometria do gráfico de notas por ano (mesma do protótipo)
