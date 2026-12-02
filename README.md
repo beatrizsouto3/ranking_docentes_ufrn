@@ -11,7 +11,7 @@ Aplicação acadêmica para explorar a atuação de docentes da Universidade Fed
 
 ## 🎬 Vídeo do projeto
 
-Vídeo de demonstração da aplicação no YouTube: `[https://youtu.be/zgtlbdMWM1Y]`
+Vídeo de demonstração da aplicação no YouTube: [https://youtu.be/zgtlbdMWM1Y](https://youtu.be/zgtlbdMWM1Y)
 
 ## 👤 Desenvolvedores
 
