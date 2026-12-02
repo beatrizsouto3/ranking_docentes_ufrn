@@ -1,0 +1,4 @@
+pesos,top10_em_comum,spearman_ranking,score_medio
+50/30/20 (base),10,1.0,57.68
+40/40/20,7,0.9658,57.68
+60/20/20,7,0.9759,57.68

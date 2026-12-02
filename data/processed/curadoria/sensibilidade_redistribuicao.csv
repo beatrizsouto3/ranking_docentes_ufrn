@@ -1,0 +1,8 @@
+metrica,valor,detalhe
+k_com_e_sem,3.0,"k com redistribuição = 3, sem = 3"
+docentes_com_perfil_diferente,36.0,entre os 1642 elegíveis
+top10_em_comum,7.0,com vs sem redistribuição
+spearman_evolucao,0.9844,Evolução com vs sem redistribuição
+spearman_consistencia,0.9397,Consistência com vs sem redistribuição
+nota_p_2019_media_com,21.25,média de P em 2019 com redistribuição
+nota_p_2019_media_sem,15.16,média de P em 2019 sem redistribuição

@@ -1,0 +1,9 @@
+cadastro,etapa,descricao,restantes,removidos
+atual,cadastro,Docentes no cadastro,2865,0
+atual,docente_efetivo,Professor efetivo (magistério superior ou EBTT),2420,445
+atual,admitido_antes_2017,Admitido antes de 01/01/2017,1741,679
+atual,turma_graduacao,Ao menos uma turma de graduação em 2017–2019,1642,99
+2019,cadastro,Docentes no cadastro,2393,0
+2019,docente_efetivo,Professor efetivo (magistério superior ou EBTT),2390,3
+2019,admitido_antes_2017,Admitido antes de 01/01/2017,2171,219
+2019,turma_graduacao,Ao menos uma turma de graduação em 2017–2019,2028,143

@@ -1,12 +1,23 @@
 # Validação e síntese da curadoria — `score-v1`
 
 Resultados medidos em 01/12/2026 com os Parquets do contrato e os brutos do portal (recorte 2017–2019).
-Tudo aqui sai de dois comandos, que gravam as tabelas em `data/processed/curadoria/`:
+Os relatórios são gerados nesta ordem e gravados em `data/processed/curadoria/`. Execute os ETLs e `python -m src.score.pipeline` antes deles; `validation` usa os Parquets de score e os relatórios de Ensino e Pesquisa/Extensão da mesma execução.
 
 ```bash
+python -m src.population.population_report  # funil, elegíveis sem centro e viés de sobrevivência
 python -m src.score.validation    # perdas de vínculo, cobertura, motivos de incompletude, amostras, síntese
 python -m src.score.sensitivity   # correlações, pesos finais, redistribuição de 2019
 ```
+
+### O que faz parte da entrega
+
+| Artefatos | Uso no projeto | Disponibilidade |
+|---|---|---|
+| Oito Parquets do contrato (`elegiveis`, ponte, três ETLs anuais, `notas_ano`, `perfis`, `scores`) | Alimentam banco e interface; permitem recalcular e conferir o ranking | Versionados |
+| 13 CSVs de `curadoria/`, `relatorio_alan.json`, `extensao_tipos_situacoes.csv` e os relatórios de Ensino já versionados | Comprovam funil, perdas, cobertura, amostras, score e sensibilidade descritos aqui | Versionados por lista explícita no `.gitignore` |
+| Brutos em `data/raw/`, mocks, inventário de Alan e listas nominais de curadoria | Permitem refazer ou investigar a análise; não são necessários para abrir o ranking a partir dos Parquets entregues | Locais; brutos fora do Git, com origem e hash em `registro_coleta.csv` |
+
+`kmeans_escolha_k.csv` é gerado por `src.score.pipeline`. `relatorio_alan.json` e `extensao_tipos_situacoes.csv` vêm de `src.etl.pipeline_alan`. As listas nominais `elegiveis_sem_centro.csv` e `sairam_da_ufrn.csv` vêm de `src.population.population_report`; `extensao_nomes_ambiguos.csv` vem de `src.etl.pipeline_alan` e permanece local. Os dados brutos são necessários para **regenerar** os Parquets, conforme o manifesto de coleta.
 
 ## 1. População
 
