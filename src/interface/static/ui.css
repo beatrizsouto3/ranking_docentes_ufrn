@@ -253,3 +253,14 @@ footer { display: none !important; }
 .rk-missing p { margin: 0; }
 .rk-missing strong { font-weight: 500; }
 .rk-missing-title { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
+
+/* Comparação das janelas ("Por que 2017–2019") */
+.rk-period { margin-top: 28px; font-size: 13.5px; }
+.rk-period-row { display: grid; grid-template-columns: 170px repeat(4, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid var(--line2); }
+.rk-period-row > span { padding: 12px 14px; display: flex; align-items: center; gap: 8px; }
+.rk-period-row > span:first-child { padding-left: 0; }
+.rk-period-head { border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink3); letter-spacing: 0.02em; }
+.rk-period-head > span { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
+.rk-period-row > span.is-chosen { background: var(--card); border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+.rk-period-head > span.is-chosen { background: var(--ink); color: var(--bg); font-weight: 500; }
+.rk-period-row:last-child > span.is-chosen { border-bottom: 1px solid var(--ink); }

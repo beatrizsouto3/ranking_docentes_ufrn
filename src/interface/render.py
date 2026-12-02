@@ -532,7 +532,8 @@ def _redistribution(config: dict) -> tuple[str, str]:
 def method_screen(ds: vm.Dataset | None, config: dict) -> str:
     final = config["final_score"]
     toc = "".join(f'<a href="#{key}" {act("scroll", key)}>{label}</a>' for key, label in [
-        ("mede", "O que o ranking mede"), ("recorte", "Recorte"), ("indicadores", "Indicadores por dimensão"),
+        ("mede", "O que o ranking mede"), ("recorte", "Recorte"), ("periodo", "Por que 2017–2019"),
+        ("indicadores", "Indicadores por dimensão"),
         ("redistribuicao", "Redistribuição de 2019"), ("scores", "Como ler os scores"), ("limitacoes", "Limitações"),
         ("autores", "Autores")])
     flow = (
@@ -592,6 +593,7 @@ def method_screen(ds: vm.Dataset | None, config: dict) -> str:
         '<section id="recorte" class="rk-section is-narrow"><h2 class="rk-h2-lg">Recorte</h2>'
         '<p class="rk-prose">O período coberto é 2017, 2018 e 2019. Há <strong>viés de sobrevivência</strong>: docentes '
         f'que saíram da UFRN depois de 2019 não constam mais no cadastro atual e, portanto, ficam de fora.</p>{stats_html}</section>'
+        f'{period_section()}'
         '<section id="indicadores" class="rk-section"><h2 class="rk-h2-lg">Indicadores por dimensão</h2>'
         '<p class="rk-prose">Peso de cada indicador na nota anual. A barra de cima mostra as dimensões; a de baixo, como '
         'cada uma se divide.</p>'
@@ -610,6 +612,43 @@ def method_screen(ds: vm.Dataset | None, config: dict) -> str:
         f'{scores_section(ds, config)}'
         '<section id="limitacoes" class="rk-section"><h2 class="rk-h2-lg" style="margin-bottom:22px !important">Limitações</h2>'
         f'<div class="rk-limits">{limits}</div></section>{authors_section()}</article></main>'
+    )
+
+
+def period_section() -> str:
+    """Por que a janela é 2017–2019: comparação das janelas medida no portal de dados da UFRN."""
+    windows = ["2014–2016", "2017–2019", "2018–2020", "2023–2025"]
+    chosen = 1
+    # (critério, [(texto, ok) por janela])
+    rows = [
+        ("Produção científica", [("Só a cópia antiga", True), ("Sim", True), ("Sim", True), ("Não existe no portal", False)]),
+        ("Projetos de pesquisa", [("Só a cópia antiga", True), ("2017–2018; 2019 vazio", True),
+                                  ("2019 e 2020 vazios", False), ("Não existe no portal", False)]),
+        ("Pandemia no período", [("Não", True), ("Não", True), ("Sim, 2020 remoto", False), ("Não", True)]),
+        ("Docentes que já saíram", [("Mais perdas: 1.596 → 1.252", False), ("Menos perdas", True),
+                                    ("Menos perdas", True), ("Menos perdas", True)]),
+    ]
+    head = '<div class="rk-period-row rk-period-head"><span></span>' + "".join(
+        f'<span class="{"is-chosen" if i == chosen else ""}">{w}{" · escolhida" if i == chosen else ""}</span>'
+        for i, w in enumerate(windows)) + "</div>"
+    body = "".join(
+        f'<div class="rk-period-row"><span class="ink2">{label}</span>' + "".join(
+            f'<span class="{"is-chosen " if i == chosen else ""}{"" if ok else "warn-i"}">'
+            f'{"" if ok else alert_icon()}{text}</span>'
+            for i, (text, ok) in enumerate(cells)) + "</div>"
+        for label, cells in rows
+    )
+    return (
+        '<section id="periodo" class="rk-section"><h2 class="rk-h2-lg">Por que 2017–2019</h2>'
+        '<p class="rk-prose">É a janela <strong>mais recente em que Ensino, Pesquisa e Extensão têm dados ao mesmo '
+        'tempo</strong>, e ela termina antes da pandemia. Comparamos quatro janelas de três anos baixando os arquivos '
+        'do portal de dados da UFRN:</p>'
+        f'<div class="rk-period">{head}{body}</div>'
+        '<p class="rk-note"><strong>Por que não a mais recente?</strong> O portal só tem produção científica até 2020 '
+        'e projetos de pesquisa até 2019. Em 2023–2025, Pesquisa ficaria só com os bolsistas de IC (10% de 35%) e os '
+        'perfis perderiam o sentido. <strong>Por que não uma mais antiga?</strong> O cadastro atual só lista quem ainda '
+        'está na UFRN; quanto mais antiga a janela, mais docentes somem (em 2014–2016, de 1.596 para 1.252).</p>'
+        '</section>'
     )
 
 

@@ -187,3 +187,9 @@ def test_without_search_score_tab_is_active(dataset):
     html = controller.build_html(render.UiState(), dataset, load_config())
     assert 'data-value="all"' not in html
     assert 'class="rk-list-tab is-active" data-action="tab" data-value="score"' in html
+
+
+def test_method_screen_explains_period(dataset):
+    html = controller.build_html(render.UiState(screen="metodo"), dataset, load_config())
+    assert 'id="periodo"' in html and 'data-value="periodo"' in html
+    assert "2017–2019 · escolhida" in html
