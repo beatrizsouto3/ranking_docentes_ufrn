@@ -1050,10 +1050,18 @@
     },
     "elegiveis": {
       "fonte": "elegiveis.parquet",
-      "total": 1555,
-      "ligados": 1554,
-      "sem_vinculo": 1,
+      "total": 1642,
+      "ligados": 1633,
+      "sem_vinculo": 9,
       "siapes_sem_vinculo": [
+        "1149642",
+        "1518400",
+        "1605626",
+        "1731258",
+        "1856853",
+        "2143852",
+        "349026",
+        "349111",
         "350486"
       ]
     }

@@ -24,4 +24,4 @@ Para outra instalação, defina `DATABASE_URL` antes da carga e do Streamlit. O 
 
 Sem `DATABASE_URL`, a interface mantém a leitura local dos Parquets. A carga `real` exige `elegiveis`, os três indicadores anuais, `notas_ano`, `perfis` e `scores` na mesma pasta; não mistura dados reais e sintéticos. O script `src.contract.mock` grava uma cópia de `elegiveis.parquet` na pasta `mock` para manter esse conjunto independente.
 
-Conferência de 01/12/2026: mocks e reais foram carregados no PostgreSQL; em ambos há 1.555 docentes, 4.665 linhas por tabela anual e 1.555 scores. Com dados reais, há 3 perfis e 1.312 docentes com score. A leitura de `elegiveis` e `scores` pela camada da interface retornou 1.555 linhas cada, com junção um para um e origem `real`.
+Conferência de 01/12/2026: mocks e reais foram carregados no PostgreSQL; em ambos há 1.642 docentes, 4.926 linhas por tabela anual e 1.642 scores. Com dados reais, há 3 perfis e 1.350 docentes com score. A leitura de `elegiveis` e `scores` pela camada da interface retornou 1.642 linhas cada, com junção um para um e origem `real`.
