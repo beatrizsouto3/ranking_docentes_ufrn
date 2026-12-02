@@ -287,10 +287,9 @@
     "linhas_qtd_discentes_zero_fonte": 53,
     "linhas_qtd_discentes_zero_elegiveis": 0,
     "linhas_media_invalida": 0,
-    "metodo": "média por turma ponderada por qtd_discentes; mínimo anual de 10 sob a premissa de participação integral",
+    "metodo": "média por turma ponderada por qtd_discentes; exige peso positivo, sem mínimo anual de respondentes",
     "respondentes_disponiveis": false,
-    "limiar_dez_respondentes_verificavel": false,
-    "limiar_dez_proxy_aplicado": true,
+    "limiar_minimo_respondentes_aplicado": false,
     "premissa_participacao_integral": true,
     "interpretacao_n_respondentes": "estimado pela soma de qtd_discentes sob a premissa de resposta obrigatória",
     "interpretacao_n_discentes_proxy": "soma de qtd_discentes das turmas com média válida",
@@ -307,22 +306,22 @@
   "nulos": {
     "siape": 0,
     "ano": 0,
-    "avaliacao": 453,
+    "avaliacao": 400,
     "aprovacao": 593,
     "trancamento": 593,
     "reprovacao": 593,
     "projetos_ensino": 0,
     "n_turmas_validas": 0,
     "n_respondentes": 400,
-    "motivo_ausencia_ensino": 4308
+    "motivo_ausencia_ensino": 4323
   },
   "outliers": {
     "avaliacao": {
-      "n": 4473,
+      "n": 4526,
       "min": 2.6599999999999997,
-      "p95": 9.838944587628866,
-      "p99": 9.921290056390976,
-      "max": 9.996612903225806
+      "p95": 9.842357332322848,
+      "p99": 9.928687499999999,
+      "max": 10.0
     },
     "aprovacao": {
       "n": 4333,
@@ -384,7 +383,7 @@
       "ano": 2017,
       "centro": "CCET",
       "docentes": 137,
-      "avaliacao": 128,
+      "avaliacao": 130,
       "aprovacao": 123,
       "projetos": 137
     },
@@ -392,7 +391,7 @@
       "ano": 2017,
       "centro": "CCHLA",
       "docentes": 193,
-      "avaliacao": 179,
+      "avaliacao": 180,
       "aprovacao": 169,
       "projetos": 193
     },
@@ -408,7 +407,7 @@
       "ano": 2017,
       "centro": "CCSA",
       "docentes": 141,
-      "avaliacao": 125,
+      "avaliacao": 126,
       "aprovacao": 122,
       "projetos": 141
     },
@@ -432,7 +431,7 @@
       "ano": 2017,
       "centro": "CT",
       "docentes": 207,
-      "avaliacao": 197,
+      "avaliacao": 198,
       "aprovacao": 196,
       "projetos": 207
     },
@@ -440,7 +439,7 @@
       "ano": 2017,
       "centro": "EAJ",
       "docentes": 48,
-      "avaliacao": 41,
+      "avaliacao": 42,
       "aprovacao": 36,
       "projetos": 48
     },
@@ -464,7 +463,7 @@
       "ano": 2017,
       "centro": "EMUFRN",
       "docentes": 34,
-      "avaliacao": 13,
+      "avaliacao": 21,
       "aprovacao": 15,
       "projetos": 34
     },
@@ -512,7 +511,7 @@
       "ano": 2017,
       "centro": "INST. CÉREBRO",
       "docentes": 15,
-      "avaliacao": 14,
+      "avaliacao": 15,
       "aprovacao": 14,
       "projetos": 15
     },
@@ -576,7 +575,7 @@
       "ano": 2018,
       "centro": "CCET",
       "docentes": 137,
-      "avaliacao": 132,
+      "avaliacao": 133,
       "aprovacao": 130,
       "projetos": 137
     },
@@ -584,7 +583,7 @@
       "ano": 2018,
       "centro": "CCHLA",
       "docentes": 193,
-      "avaliacao": 170,
+      "avaliacao": 172,
       "aprovacao": 160,
       "projetos": 193
     },
@@ -592,7 +591,7 @@
       "ano": 2018,
       "centro": "CCS",
       "docentes": 335,
-      "avaliacao": 316,
+      "avaliacao": 317,
       "aprovacao": 311,
       "projetos": 335
     },
@@ -624,7 +623,7 @@
       "ano": 2018,
       "centro": "CT",
       "docentes": 207,
-      "avaliacao": 190,
+      "avaliacao": 193,
       "aprovacao": 192,
       "projetos": 207
     },
@@ -632,7 +631,7 @@
       "ano": 2018,
       "centro": "EAJ",
       "docentes": 48,
-      "avaliacao": 43,
+      "avaliacao": 45,
       "aprovacao": 38,
       "projetos": 48
     },
@@ -656,7 +655,7 @@
       "ano": 2018,
       "centro": "EMUFRN",
       "docentes": 34,
-      "avaliacao": 15,
+      "avaliacao": 21,
       "aprovacao": 13,
       "projetos": 34
     },
@@ -704,7 +703,7 @@
       "ano": 2018,
       "centro": "INST. CÉREBRO",
       "docentes": 15,
-      "avaliacao": 11,
+      "avaliacao": 13,
       "aprovacao": 11,
       "projetos": 15
     },
@@ -752,7 +751,7 @@
       "ano": 2018,
       "centro": NaN,
       "docentes": 27,
-      "avaliacao": 16,
+      "avaliacao": 18,
       "aprovacao": 14,
       "projetos": 27
     },
@@ -768,7 +767,7 @@
       "ano": 2019,
       "centro": "CCET",
       "docentes": 137,
-      "avaliacao": 128,
+      "avaliacao": 129,
       "aprovacao": 125,
       "projetos": 137
     },
@@ -776,7 +775,7 @@
       "ano": 2019,
       "centro": "CCHLA",
       "docentes": 193,
-      "avaliacao": 168,
+      "avaliacao": 170,
       "aprovacao": 161,
       "projetos": 193
     },
@@ -784,7 +783,7 @@
       "ano": 2019,
       "centro": "CCS",
       "docentes": 335,
-      "avaliacao": 323,
+      "avaliacao": 324,
       "aprovacao": 321,
       "projetos": 335
     },
@@ -792,7 +791,7 @@
       "ano": 2019,
       "centro": "CCSA",
       "docentes": 141,
-      "avaliacao": 132,
+      "avaliacao": 134,
       "aprovacao": 125,
       "projetos": 141
     },
@@ -816,7 +815,7 @@
       "ano": 2019,
       "centro": "CT",
       "docentes": 207,
-      "avaliacao": 190,
+      "avaliacao": 196,
       "aprovacao": 188,
       "projetos": 207
     },
@@ -824,7 +823,7 @@
       "ano": 2019,
       "centro": "EAJ",
       "docentes": 48,
-      "avaliacao": 44,
+      "avaliacao": 45,
       "aprovacao": 43,
       "projetos": 48
     },
@@ -848,7 +847,7 @@
       "ano": 2019,
       "centro": "EMUFRN",
       "docentes": 34,
-      "avaliacao": 19,
+      "avaliacao": 22,
       "aprovacao": 14,
       "projetos": 34
     },
@@ -896,7 +895,7 @@
       "ano": 2019,
       "centro": "INST. CÉREBRO",
       "docentes": 15,
-      "avaliacao": 13,
+      "avaliacao": 14,
       "aprovacao": 12,
       "projetos": 15
     },
@@ -920,7 +919,7 @@
       "ano": 2019,
       "centro": "NEI/CE",
       "docentes": 1,
-      "avaliacao": 0,
+      "avaliacao": 1,
       "aprovacao": 0,
       "projetos": 1
     },
@@ -944,7 +943,7 @@
       "ano": 2019,
       "centro": NaN,
       "docentes": 27,
-      "avaliacao": 20,
+      "avaliacao": 21,
       "aprovacao": 19,
       "projetos": 27
     }

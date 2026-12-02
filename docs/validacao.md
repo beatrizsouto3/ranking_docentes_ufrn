@@ -55,8 +55,8 @@ python -m src.score.sensitivity   # correlações, pesos finais, redistribuiçã
 
 ## 3. Cobertura e incompletude
 
-- 1.350 docentes entram no ranking e 292 ficam incompletos (`motivos_incompleto.csv`):
-  - 290 têm peso preenchido 55 < 75 em algum ano. Quase sempre é Ensino sem taxa por ter menos de 2 turmas válidas, muitas vezes também sem avaliação.
+- 1.368 docentes entram no ranking e 274 ficam incompletos (`motivos_incompleto.csv`):
+  - 272 têm peso preenchido 55 < 75 em algum ano. Quase sempre é Ensino sem taxa por ter menos de 2 turmas válidas.
   - 4 ficam sem perfil.
   - 2 ficam sem nota de Extensão (homônimos).
 - **EBTT:** 38 dos 87 entram no ranking (melhor posição 56ª); 49 ficam incompletos. Quase sempre falta graduação em algum ano, porque parte da carga deles é no ensino técnico, que a base não cobre. Exemplo: siape 1375337 (EAJ) só começou a dar turmas de graduação em 2018.1. Ele aparece na lista com o motivo "2017: peso preenchido 55 < 75".
@@ -67,19 +67,19 @@ python -m src.score.sensitivity   # correlações, pesos finais, redistribuiçã
 
 | k | Silhouette | Menor grupo | ARI com outra semente |
 |---:|---:|---:|---:|
-| 2 | 0,413 | 545 | 1,000 |
-| **3** | **0,441** | 421 | 1,000 |
-| 4 | 0,398 | 263 | 0,938 |
-| 5 | 0,407 | 247 | 0,979 |
-| 6 | 0,423 | 192 | 0,976 |
+| 2 | 0,414 | 551 | 1,000 |
+| **3** | **0,443** | 433 | 0,998 |
+| 4 | 0,403 | 249 | 0,998 |
+| 5 | 0,404 | 253 | 0,897 |
+| 6 | 0,424 | 191 | 1,000 |
 
-`k = 3` tem o maior silhouette, todos os grupos com 10 ou mais docentes, e se mantém igual com outra semente (ARI 1,0).
+`k = 3` tem o maior silhouette, todos os grupos com 10 ou mais docentes, e é quase idêntico com outra semente (ARI 0,998).
 
 | Perfil | Rótulo | Centroide E / P / X | Docentes no treino |
 |---|---|---|---:|
-| P1 | Ensino | 0,84 / 0,10 / 0,07 | 463 |
-| P2 | Pesquisa | 0,47 / 0,44 / 0,09 | 421 |
-| P3 | Extensão | 0,39 / 0,19 / 0,42 | 466 |
+| P1 | Ensino | 0,84 / 0,10 / 0,07 | 466 |
+| P2 | Pesquisa | 0,47 / 0,44 / 0,09 | 433 |
+| P3 | Extensão | 0,39 / 0,19 / 0,42 | 469 |
 
 ## 5. Correlação entre indicadores (Spearman, `siape × ano`)
 
@@ -94,34 +94,34 @@ python -m src.score.sensitivity   # correlações, pesos finais, redistribuiçã
 
 | Pesos | Top 10 em comum | Spearman do score |
 |---|---:|---:|
-| 40/40/20 | 7 | 0,965 |
-| 60/20/20 | 8 | 0,976 |
+| 40/40/20 | 7 | 0,966 |
+| 60/20/20 | 7 | 0,976 |
 
-O score médio fica em 57,69 nos três conjuntos, porque Destaque e Evolução são percentis com média de cerca de 50. Os perfis não mudam com esses pesos, já que vêm antes do score.
+O score médio fica em 57,68 nos três conjuntos, porque Destaque e Evolução são percentis com média de cerca de 50. Os perfis não mudam com esses pesos, já que vêm antes do score.
 
 **2019 com contra sem redistribuição do peso de projetos de pesquisa.** "Sem" significa que projetos entram como 0 e os 10% ficam no denominador de P.
 
 | Métrica | Valor |
 |---|---:|
 | `k` com e sem | 3 e 3 |
-| Docentes com perfil diferente | 35 de 1.642 |
-| Top 10 em comum | 6 |
-| Spearman da Evolução | 0,985 |
-| Spearman da Consistência | 0,939 |
-| Média de P em 2019 | 21,2 com, 15,2 sem |
+| Docentes com perfil diferente | 36 de 1.642 |
+| Top 10 em comum | 7 |
+| Spearman da Evolução | 0,984 |
+| Spearman da Consistência | 0,940 |
+| Média de P em 2019 | 21,25 com, 15,16 sem |
 
 Sem redistribuir, P cai em 2019 para todos, proporcionalmente à própria nota. A queda de 6 pontos aparece como piora em 2019, e por isso a Consistência muda mais. Com redistribuição, a média de P cai de 24,3 (2017) para 21,2 (2019), por dois motivos:
 
 - Cerca de 1,7 ponto é composição. Projetos tinham média normalizada de 28,5, acima de produção (25,8) e bolsistas (17,6); calculado sem projetos, 2017 daria 22,6.
 - Cerca de 1,3 ponto é queda real de bolsistas (17,6 → 15,2).
 
-No agregado, a Evolução média dos docentes com e sem projeto em 2017–2018 muda menos de 1 ponto entre as duas regras. **No topo, a ordem muda.** Sem redistribuição, o 1º colocado cai para 14º e o 3º sobe para 1º. O 1º tinha 0 projetos em 2017–2018, um zero que deixa de pesar em P em 2019. Como os 10 primeiros estão dentro de 1,3 ponto de score (92,31 a 93,63), o top 10 deve ser apresentado como grupo, não como ordem exata.
+**No topo, a ordem muda:** as duas regras têm 7 docentes em comum no top 10. O 1º tinha 0 projetos em 2017–2018, um zero que deixa de pesar em P em 2019. Como os 10 primeiros estão entre 92,50 e 93,70 pontos de score, o top 10 deve ser apresentado como grupo, não como ordem exata.
 
 ## 7. Amostras conferidas na fonte
 
 `amostras_conferidas.csv` recalcula, direto dos brutos, produção normalizada, projetos, bolsistas e ações de extensão de 5 docentes em 3 anos (60 valores). Os docentes são o 1º do ranking, a mediana do ranking, um incompleto, quem mais orientou IC e quem mais coordenou extensão. **Não houve divergência.** O teste `tests/test_validation.py` repete a conferência. A amostra de Ensino (siape 1012850, 2017) está em `relatorio_bia_ensino.json`.
 
-`conferencia_score.csv` refaz, a partir de `notas_ano`, a média, a inclinação, a Consistência, o Destaque, a Evolução, o score e a posição dos 1.350 docentes do ranking. Não há divergência além do arredondamento das notas a 2 casas: até 0,01 nos valores diretos, 0,012 na Consistência e 0,43 nos percentis. A conferência também verifica duas regras: todos os docentes do ranking têm os 3 anos completos, e os 292 incompletos ficam sem score e posição, mas com motivo. O 1º colocado está calculado à mão em `metodologia_score.md` (seção 8).
+`conferencia_score.csv` refaz, a partir de `notas_ano`, a média, a inclinação, a Consistência, o Destaque, a Evolução, o score e a posição dos 1.368 docentes do ranking. Não há divergência além do arredondamento das notas a 2 casas: até 0,01 nos valores diretos, 0,013 na Consistência e 0,44 nos percentis. A conferência também verifica duas regras: todos os docentes do ranking têm os 3 anos completos, e os 274 incompletos ficam sem score e posição, mas com motivo. O 1º colocado está calculado à mão em `metodologia_score.md` (seção 8).
 
 ## 8. Limitações para a apresentação
 

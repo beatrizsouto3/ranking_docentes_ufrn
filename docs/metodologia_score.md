@@ -95,7 +95,7 @@ Só para quem entra no ranking. Com três anos completos, os anos também são c
 
 ## 7. Limitações que afetam o score
 
-- O [dicionário de avaliação da UFRN](https://dados.ufrn.br/dataset/avaliacoes-de-docencia/resource/781c88a6-80c9-4591-b626-3015501e33a5) define `qtd_discentes` como quantidade de discentes da turma. Um [relatório da CPA/UFRN](https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d) afirma que a rematrícula depende da avaliação e descreve participação de todos os alunos. Por decisão do grupo, o ETL assume participação integral em 2017–2019: usa `qtd_discentes` para ponderar as médias, aplica o mínimo de 10 à soma e publica essa soma como `n_respondentes` estimado. O CSV não oferece contagem independente de respostas para testar a premissa.
+- O [dicionário de avaliação da UFRN](https://dados.ufrn.br/dataset/avaliacoes-de-docencia/resource/781c88a6-80c9-4591-b626-3015501e33a5) define `qtd_discentes` como quantidade de discentes da turma. Um [relatório da CPA/UFRN](https://sigaa.ufrn.br/sigaa/downloadArquivoPublico?idProducao=17432902&key=bd0a31df8209becc5da796601c54b75d) afirma que a rematrícula depende da avaliação e descreve participação de todos os alunos. Por decisão do grupo, o ETL assume participação integral em 2017–2019: usa `qtd_discentes` para ponderar as médias e publica essa soma como `n_respondentes` estimado. Não há mínimo anual de respondentes; a média exige apenas peso positivo. O CSV não oferece contagem independente de respostas para testar a premissa.
 - Percentis e P95 são posições relativas no ano: uma Evolução alta não prova aumento absoluto de produção.
 - Projetos de pesquisa em 2019: com os dados reais de Pesquisa (medido em 01/12), a média de P cai de 24,3 (2017) para 21,2 (2019). Cerca de 1,7 ponto vem da redistribuição (projetos tinham média normalizada 28,5, acima de produção, 25,8, e bolsistas, 17,6; sem projetos, 2017 daria 22,6) e cerca de 1,3 de uma queda real de bolsistas (17,6 → 15,2). A parte estrutural muda a inclinação de quem tinha muitos ou nenhum projeto em 2017–2018. Como V é percentil **dentro do perfil**, o efeito médio é pequeno, mas reordena o topo (seção 8).
 - A lotação usada para o grupo de comparação é a de 2026, não a de 2017–2019.
@@ -106,21 +106,21 @@ Só para quem entra no ranking. Com três anos completos, os anos também são c
 Validação completa em [`validacao.md`](validacao.md); os números abaixo saem de `python -m src.score.pipeline`, `python -m src.score.validation` e `python -m src.score.sensitivity`.
 
 - **População:** 1.642 elegíveis, efetivos do magistério superior (1.555) e EBTT (87) com turma de graduação.
-- **`k = 3`**: maior silhouette (0,441) entre os `k` com todos os grupos ≥ 10. O menor grupo tem 421 docentes, e com a semente 7 os grupos saem iguais (ARI 1,0).
+- **`k = 3`**: maior silhouette (0,443) entre os `k` com todos os grupos ≥ 10. O menor grupo tem 433 docentes; com a semente 7, o ARI é 0,998.
 - **Rótulos revisados:** os automáticos descrevem bem os centroides e ficam como estão. O Ensino tem proporção alta nos três perfis (≥ 0,39) porque as notas de Ensino são as maiores (média de E de 43 contra 21–24 de P e 21–23 de X).
 
   | Perfil | Rótulo | E / P / X (proporções) | Docentes no treino |
   |---|---|---|---:|
-  | P1 | Ensino | 0,84 / 0,10 / 0,07 | 463 |
-  | P2 | Pesquisa | 0,47 / 0,44 / 0,09 | 421 |
-  | P3 | Extensão | 0,39 / 0,19 / 0,42 | 466 |
+  | P1 | Ensino | 0,84 / 0,10 / 0,07 | 466 |
+  | P2 | Pesquisa | 0,47 / 0,44 / 0,09 | 433 |
+  | P3 | Extensão | 0,39 / 0,19 / 0,42 | 469 |
 
-- **Ranking:** 1.350 docentes; 292 incompletos (290 com peso preenchido 55 < 75, quase sempre Ensino com menos de 2 turmas válidas; 4 sem perfil; 2 sem Extensão por homônimo).
-- **Conferência:** média, inclinação, Consistência, Destaque, Evolução, score e posição foram refeitos a partir de `notas_ano` para os 1.350, sem divergência além do arredondamento (`curadoria/conferencia_score.csv`).
+- **Ranking:** 1.368 docentes; 274 incompletos (272 com peso preenchido 55 < 75 em algum ano, quase sempre Ensino com menos de 2 turmas válidas; 4 sem perfil; 2 sem Extensão por homônimo). As categorias de motivo podem se sobrepor.
+- **Conferência:** média, inclinação, Consistência, Destaque, Evolução, score e posição foram refeitos a partir de `notas_ano` para os 1.368, sem divergência além do arredondamento (`curadoria/conferencia_score.csv`).
 
 > **Exemplo real — 1º colocado (siape 1752367, perfil P1).** A = 40,92 · 39,38 · 53,45.
 > - Média 44,58; inclinação `(−1 × −3,66 + 0 + 1 × 8,87)/2 =` **6,26 pontos/ano**; desvio populacional 6,30, `C = 100 × (1 − 6,30/50) =` **87,40**.
-> - No P1, D = **95,67** e V = **94,37**: `score = 0,50 × 95,67 + 0,30 × 94,37 + 0,20 × 87,40 =` **93,63**.
+> - No P1, D = **95,91** e V = **94,19**: `score = 0,50 × 95,91 + 0,30 × 94,19 + 0,20 × 87,40 =` **93,70**.
 > - A subida de 2019 vem da Pesquisa (P 17,7 → 47,2): em 2017–2018 ele tinha 0 projetos, um zero que pesava 10/35 de P; em 2019 o indicador some e o peso vai para produção e bolsistas. Sem redistribuição ele cairia para 14º.
 
-- **Efeito da redistribuição de 2019:** sem ela, a média de P em 2019 cai de 21,2 para 15,2, mas a Evolução média dos docentes com e sem projeto em 2017–2018 muda menos de 1 ponto. No topo o efeito pesa: 6 do top 10 se mantêm e o 1º vira 14º. Os 10 primeiros estão dentro de 1,3 ponto de score (92,31 a 93,63), então o top 10 deve ser lido como um grupo, não como uma ordem exata.
+- **Efeito da redistribuição de 2019:** sem ela, a média de P em 2019 cai de 21,25 para 15,16. O top 10 tem 7 docentes em comum; os 10 primeiros, com score de 92,50 a 93,70, devem ser lidos como um grupo, não como uma ordem exata.

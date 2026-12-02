@@ -170,7 +170,7 @@ def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
         n_discentes_proxy=("peso_proxy", "sum"), soma_ponderada=("soma_ponderada", "sum"),
         n_turmas_avaliadas=("peso_proxy", lambda s: int((s > 0).sum())))
     grouped["avaliacao"] = (grouped["soma_ponderada"] / grouped["n_discentes_proxy"].where(
-        grouped["n_discentes_proxy"] >= 10)).astype(float)
+        grouped["n_discentes_proxy"] > 0)).astype(float)
     # Decisão do grupo: a avaliação é obrigatória para rematrícula; equiparar
     # qtd_discentes (tamanho da turma) a respostas. A fonte não mede ambas em
     # colunas separadas, então o relatório registra explicitamente a premissa.
@@ -185,10 +185,9 @@ def yearly_evaluation(evaluation: pd.DataFrame, id_to_siape: dict[str, str],
             "linhas_qtd_discentes_zero_fonte": class_size_zero,
             "linhas_qtd_discentes_zero_elegiveis": zero_weight,
             "linhas_media_invalida": int(invalid.sum()),
-            "metodo": "média por turma ponderada por qtd_discentes; mínimo anual de 10 sob a premissa de participação integral",
+            "metodo": "média por turma ponderada por qtd_discentes; exige peso positivo, sem mínimo anual de respondentes",
             "respondentes_disponiveis": False,
-            "limiar_dez_respondentes_verificavel": False,
-            "limiar_dez_proxy_aplicado": True,
+            "limiar_minimo_respondentes_aplicado": False,
             "premissa_participacao_integral": True,
             "interpretacao_n_respondentes": "estimado pela soma de qtd_discentes sob a premissa de resposta obrigatória",
             "interpretacao_n_discentes_proxy": "soma de qtd_discentes das turmas com média válida",
@@ -236,10 +235,7 @@ def assemble(eligible: pd.DataFrame, rates: pd.DataFrame, evaluation: pd.DataFra
         if row.n_turmas_validas < MIN_CLASSES:
             missing.append("menos de 2 turmas validas")
         if pd.isna(row.avaliacao):
-            if pd.notna(row.n_discentes_proxy) and row.n_discentes_proxy < 10:
-                missing.append("menos de 10 discentes no proxy da avaliacao")
-            else:
-                missing.append("avaliacao ausente ou sem vinculo validado")
+            missing.append("avaliacao ausente ou sem vinculo validado")
         reasons.append("; ".join(missing) if missing else None)
     base["motivo_ausencia_ensino"] = reasons
     result = base[CONTRACT].sort_values(["siape", "ano"]).reset_index(drop=True)

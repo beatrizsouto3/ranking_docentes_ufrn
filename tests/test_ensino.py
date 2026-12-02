@@ -37,7 +37,7 @@ def test_turmas_compartilhadas_preservadas_sem_duplicar_matriculas():
     assert rates["aprovacao"].isna().all()  # apenas uma turma válida por docente
 
 
-def test_avaliacao_usa_tamanho_da_turma_como_proxy_e_aplica_minimo_anual():
+def test_avaliacao_usa_tamanho_da_turma_como_proxy_sem_minimo_anual():
     evaluation = pd.DataFrame([
         ("10", "1", "2017", "1", "2", "10", "10"),
         ("10", "2", "2017", "1", "100", "6", "6"),
@@ -56,14 +56,13 @@ def test_avaliacao_usa_tamanho_da_turma_como_proxy_e_aplica_minimo_anual():
     assert abs(by_siape.loc["100", "avaliacao"] - 620 / 102) < 1e-12
     assert by_siape.loc["100", "n_respondentes"] == 102
     assert by_siape.loc["100", "n_discentes_proxy"] == 102
-    assert pd.isna(by_siape.loc["200", "avaliacao"])
+    assert by_siape.loc["200", "avaliacao"] == 10
     assert by_siape.loc["200", "n_respondentes"] == 9
     assert by_siape.loc["200", "n_discentes_proxy"] == 9
     assert pd.isna(by_siape.loc["300", "avaliacao"])
     assert by_siape.loc["300", "n_respondentes"] == 0
     assert by_siape.loc["300", "n_discentes_proxy"] == 0
-    assert not diag["limiar_dez_respondentes_verificavel"]
-    assert diag["limiar_dez_proxy_aplicado"]
+    assert not diag["limiar_minimo_respondentes_aplicado"]
     assert diag["linhas_turma_fora_filtros_b02"] == 1
 
 
