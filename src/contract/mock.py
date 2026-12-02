@@ -19,14 +19,13 @@ MOCK_DIR = PROCESSED / "mock"
 SEED = 42
 METHOD_VERSION = "mock-v1"
 
-MIN_RESPONDENTS = 10
 MIN_VALID_CLASSES = 2
 N_PROFILES = 4
 
 # Mesmos textos dos ETLs reais, para a interface e o banco tratarem igual
 REASON_NO_BRIDGE = "sem vinculo na ponte id_docente-siape"
 REASON_FEW_CLASSES = "menos de 2 turmas validas"
-REASON_FEW_RESPONDENTS = "menos de 10 respondentes na avaliacao"
+REASON_NO_EVALUATION_WEIGHT = "avaliacao sem discentes na turma"
 REASON_NO_PRODUCTION = "producao fora da base de indicadores de pesquisa"
 REASON_NO_PROJECTS_2019 = "projetos de pesquisa sem coordenador confiavel em 2019"
 REASON_AMBIGUOUS_NAME = "nome ambiguo no cadastro (falha de vinculo)"
@@ -82,10 +81,10 @@ def mock_teaching(eligible, rng):
     df["reprovacao"] = np.clip(1 - df["aprovacao"] - df["trancamento"], 0, 1)
     df["projetos_ensino"] = rng.poisson(0.15, n).astype("int64")  # maioria é zero real, não nulo
 
-    # Cobertura mínima: sem respondentes ou turmas suficientes o indicador é nulo
-    few_respondents = df["n_respondentes"] < MIN_RESPONDENTS
+    # Sem discentes, não há peso para calcular a média; não há mínimo anual.
+    no_evaluation_weight = df["n_respondentes"] == 0
     few_classes = df["n_turmas_validas"] < MIN_VALID_CLASSES
-    df.loc[few_respondents, "avaliacao"] = np.nan
+    df.loc[no_evaluation_weight, "avaliacao"] = np.nan
     df.loc[few_classes, ["aprovacao", "trancamento", "reprovacao"]] = np.nan
 
     # Docente que a ponte não liga: nenhum indicador de Ensino em nenhum ano
@@ -96,7 +95,7 @@ def mock_teaching(eligible, rng):
     df["motivo_ausencia_ensino"] = _join_reasons(
         pd.Series(np.where(no_bridge, REASON_NO_BRIDGE, None)),
         pd.Series(np.where(few_classes & ~no_bridge, REASON_FEW_CLASSES, None)),
-        pd.Series(np.where(few_respondents & ~no_bridge, REASON_FEW_RESPONDENTS, None)),
+        pd.Series(np.where(no_evaluation_weight & ~no_bridge, REASON_NO_EVALUATION_WEIGHT, None)),
     )
     df[["n_turmas_validas", "n_respondentes"]] = df[["n_turmas_validas", "n_respondentes"]].astype("int64")
     return df[CONTRACT["ensino_ano"]]

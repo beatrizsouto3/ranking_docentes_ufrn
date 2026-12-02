@@ -60,7 +60,8 @@ e 14%, mantendo Pesquisa em 35%.
   contagem separada de respostas. Adotamos a premissa de participação integral
   definida pelo grupo, com base na exigência de avaliação para rematrícula na
   UFRN. Assim, `n_respondentes` é uma estimativa igual à soma de
-  `qtd_discentes`, não uma contagem medida diretamente.
+  `qtd_discentes`, não uma contagem medida diretamente. Não aplicamos um
+  mínimo anual de respondentes à média da avaliação.
 - A produção vem dos indicadores do SIGAA; quem não está na lista tem produção
   **ausente**, não zero.
 - Bolsistas e projetos dependem da ponte `id_docente → siape` (validação de
