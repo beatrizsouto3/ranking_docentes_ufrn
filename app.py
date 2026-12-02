@@ -13,7 +13,7 @@ from src.interface.interface_data import CONTRACT_TABLES, load, source
 
 STATIC = Path(__file__).parent / "src" / "interface" / "static"
 
-st.set_page_config(page_title="Ranking de docentes da UFRN", page_icon="🎓", layout="wide",
+st.set_page_config(page_title="Ranking de docentes da UFRN", page_icon=str(STATIC / "favicon.png"), layout="wide",
                    initial_sidebar_state="collapsed")
 
 

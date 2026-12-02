@@ -138,3 +138,52 @@ def test_authors_follow_order_and_have_photos():
     assert [name for name, _, _ in render.AUTHORS] == ["Ana Beatriz", "Alan Deyvison", "Davi Santos"]
     render.author_photo.cache_clear()
     assert all(render.author_photo(photo) for _, _, photo in render.AUTHORS)
+
+
+def test_search_lists_incomplete_teachers_in_main_table(dataset):
+    html = controller.build_html(render.UiState(query="pedro"), dataset, load_config())
+    assert 'data-action="open" data-value="4"' in html
+    assert "Sem score · 2018: peso preenchido 55 &lt; 75" in html
+    assert "Nenhum docente com esses filtros." not in html
+
+
+def test_without_search_main_table_hides_incomplete(dataset):
+    html = controller.build_html(render.UiState(), dataset, load_config())
+    assert 'data-action="open" data-value="4"' not in html
+
+
+def test_method_screen_explains_scores_with_config_weights(dataset):
+    html = controller.build_html(render.UiState(screen="metodo"), dataset, load_config())
+    assert 'id="scores"' in html and 'data-value="scores"' in html
+    assert "0,50 × D + 0,30 × V + 0,20 × C" in html
+    assert html.count('class="rk-score-table-row') == 6
+
+
+def test_method_screen_explains_missing_scores(dataset):
+    html = controller.build_html(render.UiState(screen="metodo"), dataset, load_config())
+    assert "Por que alguns docentes não têm score" in html
+    assert "Hoje são 1, e eles aparecem" in html
+
+
+def test_search_tabs_filter_scored_and_unscored(dataset):
+    config = load_config()
+    state = render.UiState()
+    controller.apply_event(state, {"action": "query", "value": "a"}, dataset)
+    assert state.tab == "all"
+    html = controller.build_html(state, dataset, config)
+    assert 'data-value="all"' not in html and "rk-list-tab is-active" not in html
+    assert 'data-action="open" data-value="4"' in html
+    controller.apply_event(state, {"action": "tab", "value": "score"}, dataset)
+    html = controller.build_html(state, dataset, config)
+    assert 'data-action="open" data-value="4"' not in html and 'data-action="open" data-value="1"' in html
+    controller.apply_event(state, {"action": "tab", "value": "inc"}, dataset)
+    html = controller.build_html(state, dataset, config)
+    assert 'data-action="open" data-value="4"' in html and 'data-action="open" data-value="1"' not in html
+    controller.apply_event(state, {"action": "tab", "value": "inc"}, dataset)
+    assert state.tab == "all"
+
+
+def test_without_search_score_tab_is_active(dataset):
+    html = controller.build_html(render.UiState(), dataset, load_config())
+    assert 'data-value="all"' not in html
+    assert 'class="rk-list-tab is-active" data-action="tab" data-value="score"' in html

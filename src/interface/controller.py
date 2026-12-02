@@ -17,6 +17,8 @@ def apply_event(state: render.UiState, event: dict, ds: vm.Dataset | None) -> No
         state.theme = "escuro" if state.theme == "claro" else "claro"
     elif action == "open":
         state.screen, state.selected, state.detail_query = "professor", str(value), ""
+    elif action == "tab" and value == state.tab and vm.normalize(state.query):
+        state.tab = "all"  # na busca, clicar de novo na aba marcada volta a mostrar todos
     elif action in LIST_FILTERS:
         setattr(state, action, str(value or "") if action == "query" else str(value))
     elif action == "more":
@@ -33,6 +35,8 @@ def apply_event(state: render.UiState, event: dict, ds: vm.Dataset | None) -> No
         state.detail_query = ""
     if action in LIST_FILTERS or action == "clear":
         state.limit = vm.PAGE_SIZE
+    if action in {"query", "clear"}:
+        state.tab = "all"  # busca nova mostra todos; as abas filtram depois
 
 
 def build_html(state: render.UiState, ds: vm.Dataset | None, config: dict) -> str:
