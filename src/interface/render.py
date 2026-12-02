@@ -86,6 +86,11 @@ def act(action: str, value=None) -> str:
     return f'data-action="{action}"' + (f' data-value="{esc(value)}"' if value is not None else "")
 
 
+def tip(*lines: str) -> str:
+    """Tooltip de hover desenhado pelo ui.js; a primeira linha vira o título."""
+    return f'data-tip="{esc(chr(10).join(lines))}"'
+
+
 def badge(person: pd.Series, prefix: str = "", large: bool = False) -> str:
     key = person["key"] if isinstance(person["key"], str) else "n"
     label = person["rotulo"] if key == "n" else f"{prefix}{person['rotulo']}"
@@ -319,7 +324,9 @@ def professor_screen(ds: vm.Dataset, state: UiState, config: dict) -> str:
 
 def composition(person: pd.Series, config: dict, score: str) -> str:
     parts = vm.score_parts(person, config["final_score"])
-    segments = "".join(f'<span style="width:{s["contribution"]:.2f}%;background:var(--{s["color"]})"></span>' for s in parts)
+    segments = "".join(
+        f'<span style="width:{s["contribution"]:.2f}%;background:var(--{s["color"]})" {_part_tip(s)}></span>' for s in parts
+    )
     cols = "".join(
         '<div style="display:grid;gap:2px">'
         f'<span style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)">'
@@ -333,6 +340,11 @@ def composition(person: pd.Series, config: dict, score: str) -> str:
     return ('<section class="rk-compose"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink3)">'
             f'<span>Como o score se compõe</span><span>contribuição em pontos · total {score}</span></div>'
             f'<div class="rk-compose-bar">{segments}</div><div class="rk-compose-cols">{cols}</div></section>')
+
+
+def _part_tip(part: dict) -> str:
+    formula = f'{vm.fmt_decimal(part["value"])} × {vm.fmt_int(part["weight"])}% = +{vm.fmt_decimal(part["contribution"])} pontos'
+    return tip(part["label"], formula, part["hint"])
 
 
 def _y(value: float) -> float:
@@ -368,8 +380,7 @@ def grades_chart(grades: pd.DataFrame) -> str:
         width, radius = (3, 4) if s["key"] == "A" else (1.5, 3)
         pts = " ".join(f"{_x(i):.1f},{_y(v):.1f}" for i, v in s["points"])
         dots = "".join(
-            f'<circle cx="{_x(i):.1f}" cy="{_y(v):.1f}" r="{radius}" fill="var(--bg)" stroke="{s["color"]}" stroke-width="2">'
-            f'<title>{s["label"]} {PERIOD_YEARS[i]}: {vm.fmt_decimal(v)}</title></circle>'
+            f'<circle cx="{_x(i):.1f}" cy="{_y(v):.1f}" r="{radius}" fill="var(--bg)" stroke="{s["color"]}" stroke-width="2"></circle>'
             for i, v in s["points"]
         )
         lines.append(
@@ -377,7 +388,25 @@ def grades_chart(grades: pd.DataFrame) -> str:
             f'{dots}<text x="552" y="{s["label_y"]:.1f}" font-size="11.5" fill="{s["color"]}" font-family="IBM Plex Mono" '
             f'font-weight="500">{s["key"]} {vm.fmt_decimal(s["points"][-1][1])}</text>'
         )
-    return f'<svg class="rk-chart" viewBox="0 0 {CHART_W + LABEL_SPACE} {CHART_H}">{grid}{years}{"".join(lines)}</svg>'
+    return (f'<svg class="rk-chart" viewBox="0 0 {CHART_W + LABEL_SPACE} {CHART_H}">{grid}{years}{"".join(lines)}'
+            f'{_year_hits(grades, specs)}</svg>')
+
+
+def _year_hits(grades: pd.DataFrame, specs: list[tuple[str, str, str, str]]) -> str:
+    """Faixa invisível por ano: no hover mostra a linha-guia e as quatro notas do ano."""
+    half = (_x(1) - _x(0)) / 2
+    hits = []
+    for i, (year, g) in enumerate(grades.iterrows()):
+        lines = [str(year)] + [f"{label} {key}: {vm.fmt_decimal(g[col])}" for key, label, col, _ in specs]
+        if not vm.is_missing(g["incompleto_ano"]) and bool(g["incompleto_ano"]):
+            lines.append(f"Ano incompleto · peso preenchido {vm.fmt_int(g['peso_preenchido'])}")
+        left, right = max(0.0, _x(i) - half), min(float(CHART_W), _x(i) + half)
+        hits.append(
+            f'<g class="rk-chart-hit" {tip(*lines)}>'
+            f'<line class="rk-chart-guide" x1="{_x(i):.1f}" x2="{_x(i):.1f}" y1="{PAD_T}" y2="{CHART_H - PAD_B}"></line>'
+            f'<rect x="{left:.1f}" y="0" width="{right - left:.1f}" height="{CHART_H}" fill="none" pointer-events="all"></rect></g>'
+        )
+    return "".join(hits)
 
 
 def grades_table(grades: pd.DataFrame) -> str:
@@ -418,7 +447,8 @@ def profile_panel(ds: vm.Dataset, person: pd.Series, grades: pd.DataFrame) -> st
                 'dimensão no período.</p>')
     centroid = ds.profiles.loc[person["perfil"]]
     items = "".join(
-        '<div class="rk-cmp-item"><div style="display:flex;justify-content:space-between;font-size:13px">'
+        f'<div class="rk-cmp-item" {_share_tip(name, shares[k], person["rotulo"], centroid[f"centroide_{k}"])}>'
+        '<div style="display:flex;justify-content:space-between;font-size:13px">'
         f'<span class="ink2">{name}</span><span class="mono" style="white-space:nowrap">{vm.fmt_percent(shares[k])} '
         f'<span class="ink3">/ {vm.fmt_percent(centroid[f"centroide_{k}"])}</span></span></div>'
         f'<div class="rk-bar8"><div style="height:100%;width:{shares[k] * 100:.1f}%;background:var(--{k})"></div></div>'
@@ -431,6 +461,11 @@ def profile_panel(ds: vm.Dataset, person: pd.Series, grades: pd.DataFrame) -> st
     return (f'{title}<p class="ink2" style="margin-top:10px;font-size:12.5px">Peso de cada dimensão na média 2017–2019 '
             f'do docente, comparado ao centro do perfil {esc(person["rotulo"])}.</p>'
             f'<div class="rk-cmp">{items}{legend}</div>')
+
+
+def _share_tip(dimension: str, share: float, profile: str, center: float) -> str:
+    return tip(dimension, f"Docente: {vm.fmt_percent(share)} da média 2017–2019",
+               f"Centro do perfil {profile}: {vm.fmt_percent(center)}")
 
 
 def _spark(values: list) -> str:
@@ -505,10 +540,13 @@ def _weights_html(config: dict) -> tuple[str, str, str]:
     """Barra das dimensões, sub-barra dos indicadores e listas de pesos, a partir do config."""
     dims = config["dimensions"]
     totals = {name: sum(w.values()) for name, w in dims.items()}
-    top = "".join(f'<div style="flex:{totals[n]};background:var(--{DIMENSION_KEYS[n]})">'
-                  f'{vm.DIMENSIONS[DIMENSION_KEYS[n]]} {vm.fmt_int(totals[n])}%</div>' for n in dims)
-    sub = "".join(f'<div style="flex:{w};background:var(--{DIMENSION_KEYS[n]}-t)"></div>'
-                  for n, ws in dims.items() for w in ws.values())
+    names = {n: vm.DIMENSIONS[DIMENSION_KEYS[n]] for n in dims}
+    top = "".join(f'<div style="flex:{totals[n]};background:var(--{DIMENSION_KEYS[n]})" '
+                  f'{tip(names[n], f"{vm.fmt_int(totals[n])}% da nota anual")}>'
+                  f'{names[n]} {vm.fmt_int(totals[n])}%</div>' for n in dims)
+    sub = "".join(f'<div style="flex:{w};background:var(--{DIMENSION_KEYS[n]}-t)" '
+                  f'{tip(INDICATOR_LABELS.get(ind, ind), f"{names[n]} · {vm.fmt_int(w)}% da nota anual")}></div>'
+                  for n, ws in dims.items() for ind, w in ws.items())
     lists = "".join(
         f'<div style="flex:{totals[n]}">' + "".join(
             f'<span class="row"><span>{INDICATOR_LABELS.get(ind, ind)}</span>'
@@ -529,8 +567,10 @@ def _redistribution(config: dict) -> tuple[str, str]:
              "projetos_pesquisa": "background:var(--p-t);color:var(--p-i)",
              "bolsistas_ic": "background:var(--p);color:var(--bg);opacity:0.75"}
     short = {"producao": "Produção", "projetos_pesquisa": "Projetos", "bolsistas_ic": "Bolsistas"}
-    before = "".join(f'<div style="flex:{w};{style[k]}">{short[k]} {vm.fmt_int(w)}</div>' for k, w in research.items())
-    after = "".join(f'<div style="flex:{w:.2f};{style[k]}">{short[k]} {vm.fmt_int(w)}</div>' for k, w in scaled.items())
+    before = "".join(f'<div style="flex:{w};{style[k]}" {tip(INDICATOR_LABELS[k], f"{vm.fmt_int(w)}% da nota anual em 2017–2018")}>'
+                     f'{short[k]} {vm.fmt_int(w)}</div>' for k, w in research.items())
+    after = "".join(f'<div style="flex:{w:.2f};{style[k]}" {tip(INDICATOR_LABELS[k], f"{vm.fmt_decimal(w)}% da nota anual em 2019")}>'
+                    f'{short[k]} {vm.fmt_int(w)}</div>' for k, w in scaled.items())
     return before, after
 
 

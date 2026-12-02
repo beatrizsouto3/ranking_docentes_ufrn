@@ -193,3 +193,26 @@ def test_method_screen_explains_period(dataset):
     html = controller.build_html(render.UiState(screen="metodo"), dataset, load_config())
     assert 'id="periodo"' in html and 'data-value="periodo"' in html
     assert "2017–2019 · escolhida" in html
+
+
+def test_professor_charts_have_hover_tips(dataset):
+    html = controller.build_html(render.UiState(screen="professor", selected="1"), dataset, load_config())
+    assert html.count('class="rk-chart-hit"') == 3  # uma faixa por ano
+    assert 'data-tip="2017\nEnsino E: 80,0' in html
+    assert "90,0 × 50% = +45,0 pontos" in html  # composição do score
+    assert html.count('class="rk-cmp-item" data-tip=') == 3
+
+
+def test_incomplete_year_is_flagged_in_chart_tip(dataset):
+    html = controller.build_html(render.UiState(screen="professor", selected="4"), dataset, load_config())
+    assert "Ano incompleto · peso preenchido 55" in html
+
+
+def test_method_weight_bars_have_hover_tips(dataset):
+    html = controller.build_html(render.UiState(screen="metodo"), dataset, load_config())
+    assert 'data-tip="Avaliação dos alunos\nEnsino · ' in html
+    assert "da nota anual em 2019" in html
+
+
+def test_tip_text_is_escaped():
+    assert render.tip('a "b"', "<c>") == 'data-tip="a &quot;b&quot;\n&lt;c&gt;"'

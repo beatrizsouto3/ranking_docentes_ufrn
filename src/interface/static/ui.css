@@ -264,3 +264,17 @@ footer { display: none !important; }
 .rk-period-row > span.is-chosen { background: var(--card); border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
 .rk-period-head > span.is-chosen { background: var(--ink); color: var(--bg); font-weight: 500; }
 .rk-period-row:last-child > span.is-chosen { border-bottom: 1px solid var(--ink); }
+
+/* Tooltip dos gráficos (ui.js); a primeira linha é o título */
+.rk-tip { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; max-width: 280px; padding: 8px 11px;
+  background: var(--ink); color: var(--bg); font: 12.5px/1.5 'Space Grotesk', system-ui, sans-serif; white-space: pre-line;
+  box-shadow: 0 4px 14px oklch(0 0 0 / 0.18); opacity: 0; transition: opacity .12s; }
+.rk-tip[data-show] { opacity: 1; }
+.rk-tip::first-line { font-weight: 500; }
+.rk-chart-guide { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; transition: opacity .12s; }
+.rk-chart-hit:hover .rk-chart-guide { opacity: 1; }
+.rk-compose-bar > span[data-tip], .rk-stack > div[data-tip], .rk-redis-bar > div[data-tip],
+.rk-stack + div > div[data-tip] { transition: filter .12s; }
+.rk-compose-bar > span[data-tip]:hover, .rk-stack > div[data-tip]:hover, .rk-redis-bar > div[data-tip]:hover,
+.rk-stack + div > div[data-tip]:hover { filter: brightness(0.9); }
+.rk-cmp-item[data-tip] { cursor: default; }

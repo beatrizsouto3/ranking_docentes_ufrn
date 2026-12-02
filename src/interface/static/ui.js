@@ -53,6 +53,56 @@ function render(root, html) {
   morph(root, template.content);
 }
 
+// Tooltip dos gráficos: só no navegador, sem ida ao Python; fica no body para o morph não apagá-lo
+const TIP_OFFSET = 14;
+
+function tooltip() {
+  let tip = document.querySelector("body > .rk-tip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.className = "rk-tip";
+    tip.setAttribute("role", "tooltip");
+    document.body.appendChild(tip);
+  }
+  return tip;
+}
+
+function hideTip() {
+  const tip = document.querySelector("body > .rk-tip");
+  if (tip) tip.removeAttribute("data-show");
+}
+
+function placeTip(tip, event) {
+  // Vira para o outro lado do cursor quando passaria da borda da janela
+  const { innerWidth, innerHeight } = window;
+  const { width, height } = tip.getBoundingClientRect();
+  let x = event.clientX + TIP_OFFSET;
+  let y = event.clientY + TIP_OFFSET;
+  if (x + width > innerWidth - 8) x = event.clientX - TIP_OFFSET - width;
+  if (y + height > innerHeight - 8) y = event.clientY - TIP_OFFSET - height;
+  tip.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`;
+}
+
+function bindTips(root) {
+  root.addEventListener("mouseover", (event) => {
+    const target = event.target.closest?.("[data-tip]");
+    if (!target || !root.contains(target)) return;
+    const tip = tooltip();
+    tip.textContent = target.dataset.tip;
+    tip.setAttribute("data-show", "");
+    placeTip(tip, event);
+  });
+  root.addEventListener("mousemove", (event) => {
+    const tip = document.querySelector("body > .rk-tip[data-show]");
+    if (tip && event.target.closest?.("[data-tip]")) placeTip(tip, event);
+  });
+  root.addEventListener("mouseout", (event) => {
+    const from = event.target.closest?.("[data-tip]");
+    if (from && !from.contains(event.relatedTarget)) hideTip();
+  });
+  window.addEventListener("scroll", hideTip, true);
+}
+
 function closeDropdowns(root, except = null) {
   root.querySelectorAll("[data-dropdown][data-open]").forEach((d) => d !== except && d.removeAttribute("data-open"));
 }
@@ -112,11 +162,13 @@ export default function (component) {
     root._timers = {};
     parentElement.appendChild(root);
     bind(root);
+    bindTips(root);
   }
   root._send = (payload) => setTriggerValue("event", { ...payload, nonce: Date.now() });
   if (!data) return;
   document.documentElement.dataset.rkTheme = data.theme;
   if (root._html !== data.html) {
+    hideTip();
     render(root, data.html);
     root._html = data.html;
   }
