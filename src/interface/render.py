@@ -464,8 +464,10 @@ def profile_panel(ds: vm.Dataset, person: pd.Series, grades: pd.DataFrame) -> st
 
 
 def _share_tip(dimension: str, share: float, profile: str, center: float) -> str:
-    return tip(dimension, f"Docente: {vm.fmt_percent(share)} da média 2017–2019",
-               f"Centro do perfil {profile}: {vm.fmt_percent(center)}")
+    return tip(dimension,
+               f"Barra grossa (docente): {dimension} é {vm.fmt_percent(share)} das atividades do docente, "
+               "na média 2017–2019. As três dimensões somam 100%.",
+               f"Linha fina (perfil {profile}): {vm.fmt_percent(center)}, a mistura típica dos docentes desse perfil.")
 
 
 def _spark(values: list) -> str:
