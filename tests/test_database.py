@@ -3,6 +3,7 @@ import pytest
 
 from src.contract.mock import CONTRACT
 from src.database.load import prepare
+from src.database.verify import compare
 
 
 def contract_tables():
@@ -39,3 +40,14 @@ def test_duplicate_annual_key_is_rejected_before_load():
     tables["ensino_ano"].loc[1, "ano"] = 2017
     with pytest.raises(ValueError, match="chave ausente ou duplicada"):
         prepare(tables)
+
+
+def test_compare_accepts_sql_nulls_and_detects_changed_values():
+    parquet = pd.DataFrame({"siape": ["1", "2"], "ano": [2017, 2017],
+                            "n_respondentes": pd.Series([9, pd.NA], dtype="Int64")})
+    database = pd.DataFrame({"siape": ["2", "1"], "ano": [2017, 2017],
+                             "n_respondentes": [None, 9]})
+    compare(parquet, database, ["siape", "ano"])
+    database.loc[database["siape"] == "1", "n_respondentes"] = 10
+    with pytest.raises(AssertionError, match="n_respondentes"):
+        compare(parquet, database, ["siape", "ano"])
