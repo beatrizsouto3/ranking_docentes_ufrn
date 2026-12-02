@@ -64,7 +64,7 @@ class UiState:
     query: str = ""
     center: str = vm.ALL
     profile: str = vm.ALL
-    tab: str = "score"
+    tab: str = "all"  # all | score | inc; "all" só vale durante a busca
     limit: int = vm.PAGE_SIZE
     selected: str | None = None
     detail_query: str = ""
@@ -168,12 +168,21 @@ def ranking_screen(ds: vm.Dataset, state: UiState, ranked: pd.DataFrame, incompl
         f'<span class="dot" style="background:{dot}"></span>{esc(label)}</button>'
         for code, label, dot in chips
     )
+    # Na busca, nenhuma aba marcada = todos (com score primeiro); clicar numa aba filtra. Sem busca, a lista é o ranking
+    searching = bool(vm.normalize(state.query))
+    tab = "score" if state.tab == "all" and not searching else state.tab
+    tabs = [("score", "Com score", len(ranked)), ("inc", "Sem score", len(incomplete))]
     list_tabs = "".join(
-        f'<button class="rk-list-tab{" is-active" if state.tab == key else ""}" {act("tab", key)}>'
+        f'<button class="rk-list-tab{" is-active" if tab == key else ""}" {act("tab", key)}>'
         f'{label} ({vm.fmt_int(n)})</button>'
-        for key, label, n in [("score", "Com score", len(ranked)), ("inc", "Sem score", len(incomplete))]
+        for key, label, n in tabs
     )
-    table = scored_table(ranked, state.limit) if state.tab == "score" else incomplete_table(incomplete, state.limit)
+    if tab == "inc":
+        table = incomplete_table(incomplete, state.limit)
+    elif tab == "all":
+        table = scored_table(pd.concat([ranked, incomplete]), state.limit)
+    else:
+        table = scored_table(ranked, state.limit)
     return (
         f'<main class="rk-wrap rk-main">{ranking_intro()}'
         f'<section class="rk-kpis">{kpis}</section>'
@@ -203,6 +212,20 @@ def pager(shown: int, total: int, suffix: str = "") -> str:
     return f'<div class="rk-pager"><span>{label}</span>{more}</div>'
 
 
+def score_cells(p: pd.Series) -> str:
+    """Score + Destaque/Evolução/Consistência; sem score, o aviso âmbar ocupa essas quatro colunas."""
+    if p["incompleto"]:
+        reason = esc(p["motivo_incompleto"])
+        return (f'<span class="rk-reason" style="grid-column:span 4">{alert_icon()}'
+                f'<span class="ellipsis" title="{reason}">Sem score · {reason}</span></span>')
+    return (f'<span class="rk-scorebar"><span class="rk-scorebar-track"><span class="rk-scorebar-fill" '
+            f'style="width:{float(p["score"]):.1f}%"></span></span>'
+            f'<span class="rk-scorebar-value">{vm.fmt_decimal(p["score"])}</span></span>'
+            f'<span class="rk-cell-sm right">{vm.fmt_decimal(p["destaque"])}</span>'
+            f'<span class="rk-cell-sm right">{vm.fmt_decimal(p["evolucao"])}</span>'
+            f'<span class="rk-cell-sm right">{vm.fmt_decimal(p["consistencia"])}</span>')
+
+
 def scored_table(ranked: pd.DataFrame, limit: int) -> str:
     head = ('<div class="rk-grid-score rk-thead"><span>#</span><span>Docente</span><span>Centro</span><span>Perfil</span>'
             '<span>Score</span><span class="right" title="Destaque · 50% do score">Destaque</span>'
@@ -216,12 +239,7 @@ def scored_table(ranked: pd.DataFrame, limit: int) -> str:
             f'<span class="rk-name ellipsis" title="{esc(p["nome"])}">{esc(p["nome"])}</span>'
             f'<span class="rk-cell-sm ellipsis" title="{esc(p["centro"])}">{esc(p["centro"])}</span>'
             f'<span>{badge(p)}</span>'
-            f'<span class="rk-scorebar"><span class="rk-scorebar-track"><span class="rk-scorebar-fill" '
-            f'style="width:{float(p["score"]):.1f}%"></span></span>'
-            f'<span class="rk-scorebar-value">{vm.fmt_decimal(p["score"])}</span></span>'
-            f'<span class="rk-cell-sm right">{vm.fmt_decimal(p["destaque"])}</span>'
-            f'<span class="rk-cell-sm right">{vm.fmt_decimal(p["evolucao"])}</span>'
-            f'<span class="rk-cell-sm right">{vm.fmt_decimal(p["consistencia"])}</span></div>'
+            f'{score_cells(p)}</div>'
         )
     empty = ""
     if ranked.empty:
@@ -515,7 +533,8 @@ def method_screen(ds: vm.Dataset | None, config: dict) -> str:
     final = config["final_score"]
     toc = "".join(f'<a href="#{key}" {act("scroll", key)}>{label}</a>' for key, label in [
         ("mede", "O que o ranking mede"), ("recorte", "Recorte"), ("indicadores", "Indicadores por dimensão"),
-        ("redistribuicao", "Redistribuição de 2019"), ("limitacoes", "Limitações"), ("autores", "Autores")])
+        ("redistribuicao", "Redistribuição de 2019"), ("scores", "Como ler os scores"), ("limitacoes", "Limitações"),
+        ("autores", "Autores")])
     flow = (
         '<div class="rk-flow"><div class="rk-flow-line">'
         '<span class="rk-flow-box">Dados SIGAA</span><span class="ink3">→</span>'
@@ -588,8 +607,72 @@ def method_screen(ds: vm.Dataset | None, config: dict) -> str:
         f'<span class="mono ink3" style="font-size:13px">2019</span><div class="rk-redis-bar">{after}</div>'
         '<span></span><span class="ink3" style="font-size:12.5px">Projetos coordenados: 0 em 2019 · o total da '
         'Pesquisa continua 35%.</span></div></section>'
+        f'{scores_section(ds, config)}'
         '<section id="limitacoes" class="rk-section"><h2 class="rk-h2-lg" style="margin-bottom:22px !important">Limitações</h2>'
         f'<div class="rk-limits">{limits}</div></section>{authors_section()}</article></main>'
+    )
+
+
+def scores_section(ds: vm.Dataset | None, config: dict) -> str:
+    """Tabela com o que cada score mede, como é calculado e como ler o valor; e por que alguns não têm."""
+    w = config["final_score"]
+    rows = [
+        ("Nota anual A", None, "base", "A atuação do docente em um ano.",
+         "0,50 × E + 0,35 × P + 0,15 × X, de 0 a 100.",
+         "É a matéria-prima dos três componentes abaixo."),
+        ("Destaque D", w["highlight"], "s1", "Quanto o docente se sai melhor que os colegas do mesmo perfil.",
+         "Percentil da média de A em 2017–2019, comparado só com o próprio perfil.",
+         "80 = média acima de 80% dos docentes do perfil."),
+        ("Evolução V", w["evolution"], "s2", "Se a nota anual melhorou ao longo do período.",
+         "Percentil da inclinação da reta de A por ano, dentro do perfil.",
+         "Alto = melhorou mais que os pares; não garante que a nota subiu."),
+        ("Consistência C", w["consistency"], "s3", "Estabilidade da nota anual entre os anos.",
+         "100 × (1 − desvio-padrão de A ÷ 50), limitado a 0–100.",
+         "Premia quem é estável, mesmo em nível baixo; por isso pesa menos."),
+        ("Score", None, "final", "A nota final usada no ranking.",
+         f"{w['highlight'] / 100:.2f} × D + {w['evolution'] / 100:.2f} × V + {w['consistency'] / 100:.2f} × C"
+         .replace(".", ","),
+         "Empates exatos dividem a posição, e a seguinte não pula."),
+    ]
+    head = ('<div class="rk-score-table-row rk-score-table-head"><span>Score</span><span class="right">Peso</span>'
+            '<span>O que mede</span><span>Como é calculado</span><span>Como ler</span></div>')
+    body = []
+    for name, weight, color, measures, formula, reading in rows:
+        if color == "final":
+            marker = '<span class="rk-swatch" style="background:var(--ink)"></span>'
+        elif color == "base":
+            marker = '<span class="rk-swatch" style="background:transparent;border:1px solid var(--ink3)"></span>'
+        else:
+            marker = f'<span class="rk-swatch" style="background:var(--{color})"></span>'
+        body.append(
+            f'<div class="rk-score-table-row{" is-final" if color == "final" else ""}">'
+            f'<span class="rk-score-table-name">{marker}{name}</span>'
+            f'<span class="mono right">{f"{weight}%" if weight is not None else "—"}</span>'
+            f'<span class="ink2">{measures}</span><span class="mono rk-formula">{formula}</span>'
+            f'<span class="ink2">{reading}</span></div>'
+        )
+    return ('<section id="scores" class="rk-section"><h2 class="rk-h2-lg">Como ler os scores</h2>'
+            '<p class="rk-prose">Todos vão de 0 a 100. Destaque e Evolução são percentis: comparam o docente com '
+            'quem atua de forma parecida (o mesmo perfil), não com a UFRN inteira.</p>'
+            f'<div class="rk-score-table">{head}{"".join(body)}</div>'
+            '<p class="rk-note"><strong>Exemplo:</strong> A = 50 · 56 · 59 em 2017 · 2018 · 2019. O desvio-padrão é 3,74, '
+            'então C = 100 × (1 − 3,74 ÷ 50) = 92,5. Com D = 50 e V = 80, o score fica '
+            f'0,50 × 50 + 0,30 × 80 + 0,20 × 92,5 = 67,5.</p>{missing_scores(ds, config)}</section>')
+
+
+def missing_scores(ds: vm.Dataset | None, config: dict) -> str:
+    minimum = config["min_filled_weight"]
+    count = f"Hoje são {vm.fmt_int(len(ds.people) - ds.ranked_total)}, e eles" if ds is not None else "Esses docentes"
+    return (
+        '<div class="rk-missing"><div class="rk-missing-title">'
+        f'{alert_icon()}<span>Por que alguns docentes não têm score</span></div>'
+        '<p>O score exige os <strong>três anos completos</strong>. Um ano só conta quando os indicadores com dado '
+        f'somam pelo menos <strong>{minimum}% do peso</strong> e há nota nas três dimensões (Ensino, Pesquisa e Extensão). '
+        f'Sem a avaliação dos alunos (25%), o ano ainda fecha com {100 - 25}%; sem avaliação e sem produção (40%), fica '
+        f'com 60% e não fecha.</p>'
+        '<p>O dado ausente não vira zero: isso puniria quem apenas não tem registro no sistema. Por isso, em vez de uma '
+        f'nota baixa, o docente fica sem score e sem posição. {count} aparecem na aba <strong>Sem score</strong> e na '
+        'busca, com o ano e o motivo (ex.: <span class="mono">2018: peso preenchido 55 &lt; 75</span>).</p></div>'
     )
 
 
